@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JLPT N3 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam hall, precise, no decoration
+IDEA: a printed test booklet with a mark sheet, graded in red pen
+PICTURE: the booklet itself: question pages with numbered answer bubbles
+COLOUR/TYPE: paper white on desk grey, black ink, red-pen accent; Noto Serif JP heads, Noto Sans JP body
+LAYOUT: sticky section bar with timer, one centered booklet column, score sheet at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#131518);--paper:light-dark(#fff,#1d2024);--ink:light-dark(#16181b,#ebe9e4);--mute:light-dark(#5f646b,#a2a7ae);--line:light-dark(#d8d5ce,#343840);--red:light-dark(#c4321a,#ff7d60);--ok:light-dark(#17663f,#6bd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .in{max-width:860px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+.ttl{font:700 17px/1.2 "Noto Serif JP",serif}
+#timer{margin-left:auto;font:700 22px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer.low{color:var(--red)}
+#tabs{max-width:860px;margin:auto;padding:0 16px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 8px;text-align:left;min-height:44px;line-height:1.3}
+.tab b{display:block;font-size:13px}.tab small{color:var(--mute);font-size:12px}
+.tab.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.tab.fin b::after{content:" ✓";color:var(--ok)}
+</style>
+<div class="bar"><div class="in"><span class="ttl">N3 模擬試験</span><span id="timer">--:--</span></div><div id="tabs"></div></div>
+
+<style>
+main{max-width:860px;margin:auto;padding:18px 12px 60px}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,44px);box-shadow:0 12px 30px -20px #0005}
+.cover{text-align:center;padding:30px 0}
+.cover h1{font:700 clamp(28px,6vw,44px)/1.1 "Noto Serif JP",serif;margin:0 0 6px}
+.cover h2{font:600 18px/1.4 "Noto Serif JP",serif;margin:0 0 18px;color:var(--mute)}
+.cover ul{text-align:left;max-width:460px;margin:0 auto 22px;padding-left:20px;color:var(--mute);font-size:15px}
+.big{background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:12px 28px;font-weight:700;min-height:48px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.grp{margin-bottom:34px}
+.grp h3{font:700 18px/1.3 "Noto Serif JP",serif;margin:0 0 4px;display:inline-block;border:1.5px solid var(--ink);padding:2px 10px}
+.dir{margin:8px 0 14px;font-size:15px}
+.psg{border:1px solid var(--line);padding:14px 16px;margin:0 0 14px;font-size:15.5px;line-height:1.95;border-radius:3px}
+.psg p{margin:0 0 .6em}
+.psg table{border-collapse:collapse;width:100%;font-size:14px}.psg td,.psg th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.bl{display:inline-block;border:1px solid var(--ink);padding:0 8px;font-weight:700;line-height:1.5}
+.q{padding:12px 0;border-top:1px dashed var(--line)}
+.qh{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.qn{flex:none;font-weight:700;border:1.5px solid var(--ink);min-width:30px;text-align:center;padding:0 5px;line-height:1.6;font-size:14px;white-space:nowrap}
+.stem u{text-underline-offset:4px}
+.star{display:inline-block;width:3em;border-bottom:1px solid var(--ink);text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--line)}
+.opt i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.opt.right{border-color:var(--ok)}.opt.right i{border-color:var(--ok);color:var(--ok)}
+.opt.right.sel i{background:var(--ok);color:var(--paper)}
+.opt.wrong{border-color:var(--red)}.opt.wrong i{background:var(--red);border-color:var(--red);color:var(--paper)}
+.opt:disabled{cursor:default}
+.play{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:6px 16px;min-height:44px;font-weight:700;margin:0 0 10px}
+.play.on{background:var(--ink);color:var(--paper)}
+.ex{margin-top:8px;font-size:14.5px;background:light-dark(#faf8f4,#24272c);border-left:3px solid var(--red);padding:8px 12px}
+.ex .ok{color:var(--ok)}.ex .ng{color:var(--red)}
+.ex details{margin-top:6px}.ex summary{cursor:pointer;color:var(--mute)}.ex details p{margin:2px 0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:2px solid var(--ink);padding-top:16px}
+.foot .sc{font:700 20px/1.3 "Noto Serif JP",serif}
+.sum{border:2px solid var(--ink);border-radius:6px;padding:clamp(14px,3vw,24px);margin-bottom:30px}
+.sumtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.sumtop b{font:700 clamp(34px,8vw,52px)/1 "Noto Serif JP",serif;font-variant-numeric:tabular-nums}
+.sumtop span{color:var(--mute);font-size:15px}
+.gb{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.gb .trk{height:10px}.gb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sum h4{font:700 16px/1.3 "Noto Serif JP",serif;margin:18px 0 8px}
+.wl{display:grid;gap:6px}
+.wi{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 10px;text-align:left;background:light-dark(#faf8f4,#24272c);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:4px;padding:8px 12px;min-height:44px;font-size:14.5px}
+.wi .no{font-weight:700;grid-row:span 2}
+.wi .mine{color:var(--red)}.wi .mine s{text-decoration-thickness:1.5px}
+.wi .ans{color:var(--ok);font-weight:700}
+.allok{color:var(--ok);font-weight:700}
+.warn{background:light-dark(#fff3ef,#3a2420);border:1px solid var(--red);padding:8px 12px;border-radius:4px;font-size:14px;margin-bottom:14px}
+</style>
+<main><div class="book" id="book"></div>
+
+<style>
+#res{margin-top:22px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,36px)}
+.sheet h2{font:700 24px/1.2 "Noto Serif JP",serif;margin:0 0 4px}
+.verdict{font:700 clamp(28px,7vw,44px)/1.1 "Noto Serif JP",serif;margin:10px 0 18px}
+.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--red)}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.trk{height:12px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.trk b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.trk s{position:absolute;top:0;bottom:0;left:31.67%;width:2px;background:var(--red)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div id="res"></div></main>
+
+<script>
+{
+const S=[
+{name:'言語知識（文字・語彙）',ko:'문자·어휘',min:30,groups:[
+ {t:'問題1',ar:'k',d:'＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'この道は車の<u>通行</u>が多い。',o:['つうこう','とおこう','つうぎょう','とおぎょう'],a:1,x:'通行＝つうこう.'},
+  {q:'彼は毎日<u>熱心</u>に練習している。',o:['ねつしん','ねっしん','ねんしん','ねっじん'],a:2,x:'熱心＝ねっしん. つ가 촉음으로 바뀜.'},
+  {q:'駅のロッカーに荷物を<u>預けて</u>から、買い物に行った。',o:['あずけて','たすけて','さずけて','とどけて'],a:1,x:'預ける＝あずける(맡기다).'},
+  {q:'この会社は<u>給料</u>が高いそうだ。',o:['きゅうりょ','きゅりょう','きゅうりょう','きゅりょ'],a:3,x:'給料＝きゅうりょう. 장음 두 곳 주의.'},
+  {q:'祖父は毎朝、公園を<u>散歩</u>している。',o:['さんぼ','さんぽ','さんほ','さっぽ'],a:2,x:'散歩＝さんぽ. 반탁음 ぽ.'},
+  {q:'来週、駅前に新しいパン屋が<u>開店</u>する。',o:['かいでん','がいてん','かいてん','かってん'],a:3,x:'開店＝かいてん.'},
+  {q:'窓から<u>冷たい</u>風が入ってきた。',o:['さめたい','ひえたい','こおりたい','つめたい'],a:4,x:'冷たい＝つめたい. 冷める(さめる)·冷える(ひえる)와 구별.'},
+  {q:'試験の<u>結果</u>を両親に知らせた。',o:['けっか','けつか','けつが','けっが'],a:1,x:'結果＝けっか. 촉음.'}]},
+ {t:'問題2',ar:'k',d:'＿＿＿の言葉を漢字で書くとき、最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'部屋の<u>おんど</u>を少し下げてください。',o:['温度','湿度','温土','音度'],a:1,x:'おんど＝温度. 湿度는 しつど.'},
+  {q:'友だちの意見に<u>さんせい</u>した。',o:['参成','賛成','賛生','産成'],a:2,x:'さんせい＝賛成.'},
+  {q:'ボールを遠くまで<u>なげた</u>。',o:['投げた','役げた','没げた','設げた'],a:1,x:'なげる＝投げる. 모양이 비슷한 한자 주의.'},
+  {q:'午後の会議の<u>じゅんび</u>をしておいてください。',o:['順備','準備','准備','純備'],a:2,x:'じゅんび＝準備.'},
+  {q:'帰る前に、机の上を<u>せいり</u>してください。',o:['正理','成理','整理','整里'],a:3,x:'せいり＝整理.'},
+  {q:'来年、大阪に<u>ひっこす</u>予定だ。',o:['引っ超す','引っ起す','弾っ越す','引っ越す'],a:4,x:'ひっこす＝引っ越す. 越과 超 구별.'}]},
+ {t:'問題3',ar:'k',d:'（　　）に入れるのに最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'今日は風が強いので、洗濯物が（　　）しまわないように気をつけてください。',o:['とんで','ふって','ながれて','おちて'],a:1,x:'바람에 날아가다＝飛んでしまう.'},
+  {q:'新しいパソコンの使い方がよく分からないので、（　　）を読んだ。',o:['カタログ','マニュアル','メニュー','プログラム'],a:2,x:'사용법 설명서＝マニュアル.'},
+  {q:'試験の結果が心配で、昨夜は（　　）眠れなかった。',o:['ぐっすり','しっかり','ほとんど','すっかり'],a:3,x:'ほとんど＋부정＝거의 ~하지 못했다.'},
+  {q:'会議の時間を午後3時に（　　）した。',o:['変化','変更','交換','交代'],a:2,x:'일정 변경＝変更.'},
+  {q:'この料理は塩を入れすぎて、とても（　　）。',o:['しょっぱい','すっぱい','にがい','くさい'],a:1,x:'짜다＝しょっぱい. すっぱい는 시다.'},
+  {q:'電車が止まったので、約束の時間に（　　）しまった。',o:['まにあって','おくれて','とまって','いそいで'],a:2,x:'약속 시간에 늦다＝遅れてしまう.'},
+  {q:'この店は（　　）がよくて、店員がとても親切だ。',o:['サービス','サイズ','スピード','セール'],a:1,x:'점원이 친절함＝サービスがいい.'},
+  {q:'道が（　　）いるので、車がなかなか進まない。',o:['すいて','あいて','ならんで','こんで'],a:4,x:'길이 막히다＝道が混んでいる.'},
+  {q:'大事な書類なので、（　　）なくさないようにしてください。',o:['ぜったいに','たぶん','ちょうど','そろそろ'],a:1,x:'절대로 ~하지 않도록＝ぜったいに.'},
+  {q:'彼は約束を（　　）ことがない。いつも必ず守る人だ。',o:['こわした','やぶった','わった','おとした'],a:2,x:'약속을 어기다＝約束を破る.'},
+  {q:'来月の旅行のために、ホテルを（　　）した。',o:['約束','予定','予約','準備'],a:3,x:'호텔을 예약하다＝予約する.'}]},
+ {t:'問題4',ar:'k',d:'＿＿＿に意味が最も近いものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'駅の前はいつも<u>にぎやかだ</u>。',o:['人が多くて活気がある','静かで落ち着いている','道が広くてきれいだ','店が少なくて不便だ'],a:1,long:1,x:'にぎやか＝사람이 많고 활기차다.'},
+  {q:'田中さんは<u>たしか</u>来週から出張だ。',o:['きっと','私の記憶では','急に','やっと'],a:2,x:'たしか(부사)＝내 기억으로는.'},
+  {q:'宿題を<u>ようやく</u>終えた。',o:['やっと','すぐに','半分','ていねいに'],a:1,x:'ようやく＝やっと.'},
+  {q:'プレゼントを開けた母は<u>びっくりした</u>顔をした。',o:['よろこんだ','おどろいた','おこった','こまった'],a:2,x:'びっくりする＝おどろく.'},
+  {q:'私の部屋は<u>せまい</u>。',o:['明るくない','静かではない','広くない','新しくない'],a:3,x:'せまい＝広くない.'}]},
+ {t:'問題5',ar:'k',d:'次の言葉の使い方として最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'<b>ふだん</b>',o:['ふだんは自転車で通勤しているが、雨の日はバスに乗る。','ふだん、来週の会議は中止になりました。','このかばんはふだん高くて、買えなかった。','駅に着いたら、ふだん電話してください。'],a:1,long:1,x:'ふだん＝평소의 습관.'},
+  {q:'<b>片付ける</b>',o:['風邪を片付けるために、薬を飲んだ。','遊んだ後は、おもちゃをちゃんと片付けなさい。','道に迷ったので、人に道を片付けた。','手紙を片付けて、ポストに入れた。'],a:2,long:1,x:'片付ける＝정리하다, 치우다.'},
+  {q:'<b>間に合う</b>',o:['急いだので、最終電車に間に合った。','この服は私のサイズに間に合わない。','二人の意見はぴったり間に合った。','新しい仕事にやっと間に合ってきた。'],a:1,long:1,x:'間に合う＝시간에 늦지 않다. 2·3은 合う, 4는 慣れる.'},
+  {q:'<b>さっそく</b>',o:['さっそく雨が降りそうな空だ。','彼はさっそく背が高い。','新しいゲームを買ったので、さっそく遊んでみた。','さっそく十年前に日本に来た。'],a:3,long:1,x:'さっそく＝곧바로, 즉시(무언가를 얻은 뒤 바로 행동).'},
+  {q:'<b>しめきり</b>',o:['窓のしめきりが壊れている。','この店はしめきりで、とても安い。','雨がしめきりに降っている。','レポートのしめきりは来週の金曜日だ。'],a:4,long:1,x:'しめきり＝마감.'}]}
+]},
+{name:'言語知識（文法）・読解',ko:'문법·독해',min:70,groups:[
+ {t:'問題1',ar:'k',d:'次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'雨が降っている（　　）、試合は予定どおり行われた。',o:['のに','ので','から','ために'],a:1,x:'예상과 반대 결과＝のに.'},
+  {q:'子どものころ、嫌いな野菜を母に毎日（　　）。',o:['食べさせた','食べさせられた','食べられた','食べてあげた'],a:2,x:'억지로 먹음＝사역수동.'},
+  {q:'先生が（　　）本を、私も読んでみたい。',o:['おっしゃった','申した','いらっしゃった','拝見した'],a:1,x:'선생님이 말씀하신＝おっしゃった(존경어).'},
+  {q:'明日のパーティーには、行ける（　　）行きたいと思っています。',o:['なら','ばかり','だけ','ところ'],a:1,x:'~할 수 있다면＝なら.'},
+  {q:'この薬は、食事の（　　）飲んでください。',o:['あとで','うちに','ところ','までに'],a:1,x:'식후＝食事のあとで.'},
+  {q:'弟はゲーム（　　）して、ぜんぜん勉強しない。',o:['ばかり','だけ','しか','さえ'],a:1,x:'~만 하고(비난)＝ばかりする.'},
+  {q:'7時に起きる（　　）で目覚まし時計をかけたのに、寝坊してしまった。',o:['はず','つもり','よう','ところ'],a:2,x:'자신의 의도＝つもり.'},
+  {q:'すみませんが、この漢字の読み方を教えて（　　）。',o:['くれませんか','あげませんか','やりませんか','おきませんか'],a:1,x:'상대에게 부탁＝〜てくれませんか.'},
+  {q:'日本に来た（　　）、日本語が全然わからなかった。',o:['ばかりのころは','あいだに','までに','ところで'],a:1,x:'막 ~했을 무렵＝たばかりのころ.'},
+  {q:'田中さんが来る（　　）、ここで待っていましょう。',o:['までに','まで','ところ','うちに'],a:2,x:'계속 기다림＝まで. までに는 기한.'},
+  {q:'風邪をひいた（　　）、学校を休んだ。',o:['のに','けれど','ので','ても'],a:3,x:'원인·이유＝ので.'},
+  {q:'料理が冷め（　　）うちに、どうぞ召し上がってください。',o:['る','た','ない','ず'],a:3,x:'~하기 전에＝ないうちに.'},
+  {q:'このアニメは、子ども（　　）大人にも人気がある。',o:['ばかり','だけでなく','しか','ほど'],a:2,x:'~뿐만 아니라＝だけでなく.'}]},
+ {t:'問題2',ar:'k',d:'次の文の　★　に入る最もよいものを、1・2・3・4から一つえらびなさい。',items:[
+  {q:'駅前の <span class="star"></span> <span class="star"></span> <span class="star">★</span> <span class="star"></span> 安くておいしい。',o:['店','ラーメン','新しくできた','は'],a:1,x:'新しくできた ラーメン <b>店</b> は.'},
+  {q:'日本語が <span class="star"></span> <span class="star"></span> <span class="star">★</span> <span class="star"></span> 毎日練習しています。',o:['なる','話せる','ために','ように'],a:1,x:'話せる ように <b>なる</b> ために.'},
+  {q:'昨日 <span class="star"></span> <span class="star"></span> <span class="star">★</span> <span class="star"></span> 忘れてしまった。',o:['宿題を','出すのを','言われた','先生に'],a:1,x:'先生に 言われた <b>宿題を</b> 出すのを.'},
+  {q:'この <span class="star"></span> <span class="star"></span> <span class="star">★</span> <span class="star"></span> 人は、山田さんです。',o:['一番','立っている','写真の','右に'],a:4,x:'写真の 一番 <b>右に</b> 立っている.'},
+  {q:'母に <span class="star"></span> <span class="star"></span> <span class="star">★</span> <span class="star"></span> 部屋を片付けた。',o:['前に','自分から','掃除しなさいと','言われる'],a:1,x:'掃除しなさいと 言われる <b>前に</b> 自分から.'}]},
+ {t:'問題3',ar:'k',d:'次の文章を読んで、文章全体の内容を考えて、<b class="bl">19</b>から<b class="bl">23</b>の中に入る最もよいものを、1・2・3・4から一つえらびなさい。',
+  p:'<p style="text-align:center;font-weight:700">日本の電車</p><p>　私は日本に来て、まず電車の時間の正確さにおどろきました。私の国では、電車が10分や20分遅れることは<b class="bl">19</b>。でも、日本では1分遅れただけでも、駅員が「申し訳ございません」とアナウンスします。</p><p>　<b class="bl">20</b>、日本の電車は朝とても混んでいます。初めて満員電車に乗ったとき、体が動かせなくて本当に大変でした。今では、混む時間を<b class="bl">21</b>、少し早く家を出るようにしています。</p><p>　また、日本では電車の中で電話をする人がほとんどいません。最初は<b class="bl">22</b>と思いましたが、静かな車内は本を読んだり休んだりするのにちょうどいいです。国に帰っても、この習慣は<b class="bl">23</b>と思います。</p>',items:[
+  {q:'<b class="bl">19</b>',o:['めずらしくありません','めずらしいです','ありえません','ゆるされません'],a:1,x:'뒤의 でも(하지만 일본에서는)와 대비 → 우리나라에선 흔하다.'},
+  {q:'<b class="bl">20</b>',o:['だから','つまり','しかし','たとえば'],a:3,x:'장점에서 단점으로 전환＝しかし.'},
+  {q:'<b class="bl">21</b>',o:['さけるために','さけるのに','さけたら','さけても'],a:1,x:'목적＝さけるために.'},
+  {q:'<b class="bl">22</b>',o:['少し不便だ','とても便利だ','うれしい','ありがたい'],a:1,x:'最初は〜と思いましたが 뒤가 긍정 → 처음엔 부정적 생각.'},
+  {q:'<b class="bl">23</b>',o:['続けていきたい','続けてほしかった','続けられてしまう','続けさせられる'],a:1,x:'자신의 의지＝続けていきたい.'}]},
+ {t:'問題4',ar:'r',d:'次の(1)から(4)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。',items:[
+  {p:'<p>(1)</p><p>田中さんへ</p><p>　明日の会議の資料ですが、コピーが間に合わなかったので、明日の朝、会議の前に10部コピーしておいてもらえますか。資料のデータは共有フォルダに入れてあります。<br>　それから、会議室のプロジェクターの調子が悪いそうなので、総務課に確認してください。<br>　よろしくお願いします。</p><p style="text-align:right">山本</p>',
+   q:'田中さんがしなければならないことは何か。',o:['資料のデータを作って、共有フォルダに入れる','資料をコピーして、プロジェクターのことを総務課に聞く','資料をコピーして、プロジェクターを修理する','総務課に資料のコピーを頼む'],a:2,long:1,x:'부탁은 복사 + 총무과에 확인. 수리는 아님.'},
+  {p:'<p>(2)</p><p>　最近、「歩きスマホ」が問題になっている。歩きながらスマートフォンを見ていると、前から来る人や自転車に気がつかず、ぶつかってしまうことがある。駅のホームから落ちる事故も起きている。便利な道具だからこそ、使う場所や時間を考えることが大切だ。</p>',
+   q:'この文章で筆者が一番言いたいことは何か。',o:['スマートフォンは危ないので、使わないほうがいい','駅のホームではスマートフォンを使ってはいけない','スマートフォンを使うときは、場所や時間に気をつけるべきだ','歩きスマホをする人は自転車に気をつけるべきだ'],a:3,long:1,x:'마지막 문장이 주장. 사용 금지까지는 말하지 않음.'},
+  {p:'<p>(3)</p><p style="text-align:center;font-weight:700">お知らせ</p><p>マンションにお住まいの皆様へ</p><p>　12月10日（水）午前9時から午後3時まで、水道の工事を行います。工事中は水が使えませんので、必要な水は前の日までにご用意ください。<br>　なお、エレベーターはいつもどおりご利用いただけます。</p><p style="text-align:right">管理事務所</p>',
+   q:'このお知らせで、住民に頼んでいることは何か。',o:['10日の午後3時までエレベーターを使わないこと','工事の日の前日までに水を用意しておくこと','工事の日に管理事務所に来ること','10日の朝9時までに工事を申し込むこと'],a:2,long:1,x:'必要な水は前の日までにご用意ください. 엘리베이터는 평소대로 사용 가능.'},
+  {p:'<p>(4)</p><p>　子どものころ、私は字が下手で、ノートを人に見られるのがいやだった。ある日、担任の先生が私のノートを見て、「字はきれいじゃないけど、一字一字ていねいに書いているね」と言ってくれた。それ以来、上手に書くことより、ていねいに書くことを大切にしている。</p>',
+   q:'筆者が字を書くときに大切にしていることは何か。',o:['きれいな字を書くこと','速く書くこと','ていねいに書くこと','人に見せないこと'],a:3,long:1,x:'上手に書くことより、ていねいに書くことを大切にしている.'}]},
+ {t:'問題5',ar:'r',d:'次の(1)と(2)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。',items:[
+  {p:'<p>(1)</p><p>　私は去年から、週末に近所の公園でごみ拾いのボランティアをしている。始めたきっかけは、子どもと公園に行ったとき、ベンチの下にたくさんのごみが落ちているのを見たことだ。子どもに「どうしてごみがあるの？」と聞かれて、うまく答えられなかった。</p><p>　最初は一人で拾っていたが、そのうち、散歩をしている近所の人が手伝ってくれるようになった。今では毎週10人ぐらい集まる。ごみを拾いながら話をするので、それまで知らなかった近所の人とも友だちになれた。</p><p>　ごみ拾いをしても、次の週にはまたごみが落ちている。それでも、続けていくことに意味があると思う。最近、公園でごみを捨てる人が少し減ってきたような気がするからだ。</p>',
+   q:'筆者がボランティアを始めたきっかけは何か。',o:['近所の人にボランティアに誘われたこと','公園でごみがたくさん落ちているのを見たこと','子どもがごみを拾っているのを見たこと','公園のベンチが壊れていたこと'],a:2,long:1,x:'始めたきっかけは〜見たことだ.'},
+  {q:'筆者はなぜごみ拾いを続けることに意味があると考えているか。',o:['近所の人と友だちになれるから','次の週にはごみがなくなっているから','ごみを捨てる人が減ってきたと感じるから','子どもに答えを教えられるから'],a:3,long:1,x:'〜と思う。〜からだ → 이유는 ごみを捨てる人が減ってきた.'},
+  {q:'筆者は近所の人について、どのように書いているか。',o:['最初からボランティアに参加していた','公園にごみを捨てるので困っている','一緒にごみを拾うようになり、友だちになった','散歩をやめてしまった'],a:3,long:1,x:'そのうち手伝ってくれるようになった＋友だちになれた. 처음엔 혼자였음.'},
+  {p:'<p>(2)</p><p>　私の祖母は80歳だが、去年からスマートフォンを使い始めた。最初は電話をかけることしかできなかったが、毎週日曜日に私が使い方を教えるうちに、写真を撮って家族に送れるようになった。</p><p>　先月、祖母から一枚の写真が届いた。祖母の家の庭に咲いた花の写真だった。写真の下には「きれいに咲いたよ。今度見においで」と書いてあった。祖母が自分で文字を打ったのは初めてだったので、とてもうれしかった。</p><p>　今では、祖母は毎日のように写真を送ってくる。少し多すぎると思うこともあるが、離れて住んでいる祖母の毎日の様子がわかるので、安心できる。</p>',
+   q:'祖母はスマートフォンを使い始めたころ、何ができたか。',o:['電話をかけること','写真を撮ること','文字を打つこと','写真を送ること'],a:1,long:1,x:'最初は電話をかけることしかできなかった.'},
+  {q:'筆者が「とてもうれしかった」のはなぜか。',o:['祖母の庭の花がきれいに咲いたから','祖母が初めて自分で文字を打ったから','祖母が家に遊びに来たから','祖母から毎日写真が届くから'],a:2,long:1,x:'自分で文字を打ったのは初めてだったので.'},
+  {q:'筆者は、祖母から毎日写真が届くことについて、どう思っているか。',o:['多すぎるので、やめてほしい','祖母の様子がわかって安心だ','写真より電話のほうがいい','もっと文字を書いてほしい'],a:2,long:1,x:'〜こともあるが、〜安心できる. が 뒤가 본심.'}]},
+ {t:'問題6',ar:'r',d:'次の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。',
+  p:'<p style="text-align:center;font-weight:700">「便利」について考える</p><p>　最近は、何でもインターネットで買えるようになった。家にいながら、ボタンを押すだけで、次の日には商品が届く。重い水や米を運ぶ必要もない。本当に便利な時代だ。</p><p>　しかし、先日、近所の小さな本屋が閉店した。子どものころからよく通っていた店だ。店のおじさんは、私が好きそうな本を見つけると、「これ、面白いよ」と教えてくれた。インターネットでも「おすすめ」は表示されるが、それは私が前に買った本と似たものばかりだ。おじさんがすすめてくれた本の中には、自分では絶対に選ばないような本もあり、<u>それ</u>がきっかけで新しい世界が広がったこともあった。</p><p>　便利さを選ぶことは悪いことではない。ただ、便利さと引きかえに、私たちは偶然の出会いを失っているのかもしれない。たまには、目的を決めずに町の店を歩いてみるのもいいのではないだろうか。</p>',items:[
+  {q:'インターネットの「おすすめ」について、筆者はどう考えているか。',o:['自分の好みに合っていて、とても役に立つ','前に買ったものと似たものしか出てこない','本屋のおじさんのおすすめより面白い','新しい世界を広げてくれる'],a:2,long:1,x:'前に買った本と似たものばかりだ.'},
+  {q:'筆者は、本屋のおじさんについてどのように述べているか。',o:['インターネットと同じ本をすすめてくれた','自分では選ばないような本もすすめてくれた','本を安く売ってくれた','店を閉めたくないと言っていた'],a:2,long:1,x:'自分では絶対に選ばないような本もあり.'},
+  {q:'「<u>それ</u>」は何を指しているか。',o:['インターネットの「おすすめ」','重い水や米を運ぶこと','おじさんがすすめてくれた、自分では選ばないような本','近所の本屋が閉店したこと'],a:3,long:1,x:'바로 앞 문장의 自分では選ばないような本을 가리킴.'},
+  {q:'筆者がこの文章で一番言いたいことは何か。',o:['インターネットで買い物をするのはやめるべきだ','小さな本屋をもっと増やすべきだ','便利さだけでなく、偶然の出会いも大切にしたい','本はインターネットで買ったほうが安い'],a:3,long:1,x:'편리함은 나쁘지 않지만 우연한 만남을 잃고 있을지도 → 3.'}]},
+ {t:'問題7',ar:'r',d:'次のページは、市民センターの料理教室の案内である。これを読んで、下の質問に答えなさい。答えは、1・2・3・4から最もよいものを一つえらびなさい。',
+  p:'<p style="text-align:center;font-weight:700">さくら市民センター　料理教室のご案内</p><table><tr><th></th><th>教室</th><th>日時</th><th>料金（1回）</th><th>対象</th></tr><tr><td>A</td><td>親子で作ろう！おやつ教室</td><td>第1・第3土曜<br>10:00〜12:00</td><td>親子1組<br>1,500円</td><td>小学生とその保護者</td></tr><tr><td>B</td><td>はじめての和食</td><td>毎週水曜<br>18:30〜20:30</td><td>2,000円</td><td>18歳以上</td></tr><tr><td>C</td><td>世界の家庭料理</td><td>第2・第4日曜<br>13:00〜15:00</td><td>2,500円</td><td>18歳以上</td></tr><tr><td>D</td><td>男性のための料理入門</td><td>毎週金曜<br>19:00〜21:00</td><td>1,800円</td><td>18歳以上の男性</td></tr></table><p style="margin-top:.6em;font-size:14px">※ 申し込みは参加日の1週間前までに、電話またはセンター窓口でお願いします。<br>※ 材料費は料金に含まれています。<br>※ エプロンとタオルをお持ちください。</p>',items:[
+  {q:'会社員のリンさん（25歳・女性）は、平日は毎日夜7時まで仕事がある。週末に料理を習いたいと思っている。リンさんが参加できる教室はどれか。',o:['A','B','C','D'],a:3,x:'주말은 A·C. A는 초등학생과 보호자 대상 → C.'},
+  {q:'教室に参加したい人が気をつけなければならないことはどれか。',o:['材料費を当日、別に払う','参加日の1週間前までに申し込む','インターネットで申し込む','センターでエプロンを借りる'],a:2,long:1,x:'재료비 포함, 신청은 전화·창구, 앞치마 지참.'}]}
+]},
+{name:'聴解',ko:'청해',min:0,groups:[
+ {t:'問題1',ar:'l',k:'L1',d:'問題1では、まず質問を聞いてください。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つえらんでください。',items:[
+  {i:'会社で男の人と女の人が話しています。',q:'男の人はこのあとまず何をしますか。',d:[['F','鈴木さん、明日のお客様との打ち合わせの準備、どうなってる？'],['M','はい、資料はもうできています。これから印刷しようと思っていたんですが。'],['F','あ、印刷の前に、部長に一度見てもらって。数字が変わったかもしれないって言ってたから。'],['M','わかりました。じゃあ、会議室の予約は…。'],['F','それは私がもうしておいたから大丈夫。'],['M','ありがとうございます。じゃ、すぐ部長のところに行ってきます。']],o:['資料を印刷する','部長に資料を見てもらう','会議室を予約する','お客様に電話する'],a:2,x:'인쇄 전에 부장 확인. 회의실은 이미 예약됨.'},
+  {i:'大学で女の学生と男の学生が話しています。',q:'女の学生は何を持っていきますか。',d:[['M','明日のキャンプ、楽しみだね。'],['F','うん。テントとか寝袋は先輩が持ってきてくれるんだよね。私、何を持っていけばいいかな。'],['M','食べ物は向こうで買うから、いらないよ。そうだな、夜は寒くなるから、上着は必要だね。'],['F','懐中電灯は？'],['M','それは僕が二つ持っていくから大丈夫。'],['F','わかった。じゃあ、上着だけ持っていくね。']],o:['テント','食べ物','上着','懐中電灯'],a:3,x:'上着だけ持っていくね.'},
+  {i:'電話で男の人と女の人が話しています。',q:'女の人は何時に駅に行けばいいですか。',d:[['F','もしもし、明日の美術館、何時に待ち合わせする？'],['M','美術館は10時に開くから、駅で9時半はどう？'],['F','いいよ。あ、でも、駅から美術館までバスで20分かかるよね。'],['M','そうか。じゃあ、もう少し早く、9時15分にしようか。'],['F','うん、そうしよう。']],o:['9時','9時15分','9時半','10時'],a:2,x:'버스 20분 때문에 9시 15분으로 변경.'},
+  {i:'学校で先生が話しています。',q:'学生は明日、何を持ってこなければなりませんか。',d:[['M','明日は博物館に見学に行きます。朝9時に駅の前に集まってください。お弁当は博物館の食堂で食べられるので、持ってこなくてもいいです。それから、博物館の中で気がついたことをメモするので、ノートとペンを忘れないでください。カメラは中では使えないので、持ってこないでください。']],o:['お弁当','ノートとペン','カメラ','お弁当とカメラ'],a:2,x:'도시락은 불필요, 카메라 금지, 노트와 펜 필수.'},
+  {i:'家で女の人と男の人が話しています。',q:'男の人はこれからどこへ行きますか。',d:[['F','あれ、出かけるの？'],['M','うん、郵便局に荷物を出しに行こうと思って。'],['F','今日は日曜日だから、郵便局、閉まってるんじゃない？'],['M','あ、そうか。じゃあ、コンビニから出すよ。ついでに牛乳も買ってくる。'],['F','ありがとう。']],o:['郵便局','コンビニ','スーパー','駅'],a:2,x:'우체국은 일요일 휴무 → 편의점.'},
+  {i:'会社で男の人と女の人が話しています。',q:'女の人はこのあとまず何をしますか。',d:[['M','山田さん、来週の出張のホテル、もう予約した？'],['F','いえ、まだです。新幹線のチケットは昨日買いましたけど。'],['M','そう。じゃあ、ホテルは早めにね。あ、それと、出張の前に、この報告書を読んでおいて。'],['F','わかりました。報告書は今日中に読みます。じゃ、まずホテルを予約しますね。']],o:['新幹線のチケットを買う','ホテルを予約する','報告書を読む','出張に行く'],a:2,x:'まずホテルを予約します. 티켓은 이미 구매.'}]},
+ {t:'問題2',ar:'l',k:'L2',d:'問題2では、まず質問を聞いてください。そのあと、問題用紙のせんたくしを読んでください。それから話を聞いて、最もよいものを一つえらんでください。',items:[
+  {i:'男の人と女の人が話しています。',q:'女の人はどうして引っ越しをしますか。',d:[['M','引っ越しするんだって？今のアパート、駅から近くて便利だって言ってたのに。'],['F','うん、便利なんだけどね。実は来月から会社が変わるの。新しい会社まで、今の所からだと1時間半もかかっちゃうから。'],['M','そうなんだ。家賃は？'],['F','家賃は今とあまり変わらないかな。']],o:['駅から遠いから','会社が変わるから','家賃が高いから','部屋がせまいから'],a:2,x:'회사가 바뀌어 통근 1시간 반.'},
+  {i:'女の人と男の人が映画について話しています。',q:'男の人は映画のどこがよくなかったと言っていますか。',d:[['F','昨日の映画、どうだった？'],['M','うーん、話はおもしろかったし、俳優も上手だったよ。'],['F','じゃあ、よかったんじゃない？'],['M','でも、ちょっと長すぎたかな。3時間もあって、最後のほうは疲れちゃった。']],o:['話','俳優','長さ','音楽'],a:3,x:'でも 뒤가 핵심: 長すぎた.'},
+  {i:'店で女の人と店員が話しています。',q:'女の人はどうしてこのかばんを買いませんでしたか。',d:[['F','すみません、このかばん、ほかの色はありますか。'],['M','はい、黒と茶色がございます。'],['F','茶色、いいですね。値段も思っていたより安いし。でも、ちょっと重いかな…。毎日持ち歩くから、もう少し軽いのがいいんです。'],['M','では、こちらはいかがでしょうか。']],o:['色が気に入らないから','値段が高いから','重いから','小さいから'],a:3,x:'색·가격은 OK, 무거워서.'},
+  {i:'男の学生と女の学生が話しています。',q:'女の学生はどうしてアルバイトをやめましたか。',d:[['M','あれ、コンビニのアルバイト、やめたの？'],['F','うん。店長もやさしかったし、時給も悪くなかったんだけどね。'],['M','じゃあ、どうして？'],['F','来月から試験が始まるでしょう。勉強する時間がほしくて。']],o:['店長がきびしかったから','時給が安かったから','勉強する時間がほしいから','引っ越しをするから'],a:3,x:'店長·時給는 좋았음. 시험 공부 시간.'},
+  {i:'女の人と男の人が話しています。',q:'男の人は週末に何をしましたか。',d:[['F','週末、何してたの？山に行くって言ってたよね。'],['M','うん、そのつもりだったんだけど、雨が降っちゃって。'],['F','じゃあ、ずっと家にいたの？'],['M','いや、友だちと映画を見に行ったよ。']],o:['山に行った','家にいた','映画を見た','買い物をした'],a:3,x:'비로 산은 취소, 친구와 영화.'},
+  {i:'電話で女の人と店の人が話しています。',q:'女の人はいつ店に行きますか。',d:[['F','もしもし、修理をお願いしていた時計ですが、もうできていますか。'],['M','はい、本日の午後にはできあがる予定です。'],['F','そうですか。今日は仕事で行けないので、明日の朝でもいいですか。'],['M','申し訳ございません、明日は定休日なんです。'],['F','じゃあ、あさっての夕方に取りに行きます。']],o:['今日の午後','明日の朝','あさっての朝','あさっての夕方'],a:4,x:'내일은 정기 휴일 → 모레 저녁.'}]},
+ {t:'問題3',ar:'l',k:'L3',d:'問題3では、問題用紙に何もいんさつされていません。この問題は、全体としてどんな内容かを聞く問題です。話の前に質問はありません。まず話を聞いてください。それから、質問とせんたくしを聞いて、1から4の中から、最もよいものを一つえらんでください。',items:[
+  {i:'ラジオで女の人が話しています。',q:'女の人は何について話していますか。',d:[['F','皆さん、朝ご飯は食べていますか。忙しくて食べない人も多いようですが、朝ご飯を食べると、体が温まり、頭もよく働くようになります。パン一枚とか、バナナ一本でもかまいません。少しでも何か食べてから出かけるようにしましょう。']],o:['朝ご飯を作る方法','朝ご飯を食べることの大切さ','バナナの栄養','忙しい人の仕事のしかた'],a:2,x:'아침 식사의 중요성.'},
+  {i:'会社の会議で男の人が話しています。',q:'男の人が一番伝えたいことは何ですか。',d:[['M','来月から、会社の中で使う紙を減らすことにしました。会議の資料は、これからは紙に印刷しないで、パソコンで見るようにしてください。どうしても印刷が必要な場合は、両面印刷でお願いします。']],o:['新しいパソコンを買うこと','会議の時間を短くすること','紙の使用を減らすこと','資料を早く作ること'],a:3,x:'첫 문장이 요지.'},
+  {i:'テレビで男の人が話しています。',q:'男の人は何について話していますか。',d:[['M','最近、家で野菜を育てる人が増えています。ベランダのような小さな場所でも、トマトやハーブなら簡単に育てられます。毎日水をやるだけで、自分で育てた野菜が食べられるのは楽しいものです。スーパーで買うより新鮮で、おいしいですよ。']],o:['スーパーで野菜を買う方法','家で野菜を育てる楽しさ','トマト料理の作り方','ベランダの掃除のしかた'],a:2,x:'집에서 채소 기르기의 즐거움.'}]},
+ {t:'問題4',ar:'l',k:'L4',d:'問題4では、場面の説明を読みながら質問を聞いてください。それから、話を聞いて、1から3の中から、最もよいものを一つえらんでください。',items:[
+  {i:'友だちの家に遊びに来ました。帰るとき、何と言いますか。',o:['お邪魔しました。','お邪魔します。','お待たせしました。'],a:1,x:'나갈 때 お邪魔しました, 들어갈 때 お邪魔します.'},
+  {i:'先生に作文を見てほしいです。何と言いますか。',o:['先生、作文を見てあげましょうか。','先生、作文を見ていただけませんか。','先生、作文を見てもいいですか。'],a:2,x:'부탁＝〜ていただけませんか.'},
+  {i:'レストランで、注文した料理がまだ来ません。店員に何と言いますか。',o:['すみません、さっき注文した料理、まだでしょうか。','すみません、注文してもいいですか。','すみません、料理を持ってきましょうか。'],a:1,x:'아직인지 확인＝まだでしょうか.'},
+  {i:'電車で、お年寄りが立っています。席をゆずりたいです。何と言いますか。',o:['どうぞ、座ってください。','どうぞ、座りましょうか。','どうぞ、座らせてください。'],a:1,x:'자리 양보＝座ってください.'}]},
+ {t:'問題5',ar:'l',k:'L5',d:'問題5では、問題用紙に何もいんさつされていません。まず文を聞いてください。それから、その返事を聞いて、1から3の中から、最もよいものを一つえらんでください。',items:[
+  {d:[['F','来週の飲み会、行ける？']],o:['うん、行けたよ。','ごめん、その日はちょっと用事があって。','じゃ、行ってらっしゃい。'],a:2,x:'미래 일정 → 거절 2. 1은 과거형.'},
+  {d:[['M','この資料、明日までにお願いできる？']],o:['はい、かしこまりました。','いいえ、どういたしまして。','はい、お願いします。'],a:1,x:'부탁 수락＝かしこまりました.'},
+  {d:[['F','あれ、顔色悪いけど、大丈夫？']],o:['うん、ちょっと熱っぽくて。','うん、元気そうだね。','そう、よかったね。'],a:1,x:'안색이 나쁨 → 열이 좀 있다.'},
+  {d:[['M','傘、貸してあげようか？']],o:['うん、貸してあげて。','ありがとう、助かる。','いいえ、借りません。'],a:2,x:'호의에 감사＝助かる.'},
+  {d:[['F','田中さん、もう帰っちゃった？']],o:['うん、さっき帰ったよ。','うん、もうすぐ帰ってきたよ。','じゃ、帰ろうか。'],a:1,x:'もう帰った？ → さっき帰ったよ.'},
+  {d:[['M','このケーキ、私が作ったんです。']],o:['えっ、すごい。おいしそう。','じゃあ、作ってください。','いいえ、作りませんでした。'],a:1,x:'칭찬으로 반응.'},
+  {d:[['F','明日の会議、何時からだっけ？']],o:['会議室でやるよ。','10時からだよ。','うん、出席するよ。'],a:2,x:'시간을 물음 → 10時から.'},
+  {d:[['M','すみません、ちょっと窓を開けてもいいですか。']],o:['ええ、どうぞ。','いいえ、開けています。','じゃあ、閉めましょう。'],a:1,x:'허가 요청 → どうぞ.'},
+  {d:[['F','ごめん、待った？']],o:['ううん、今来たところ。','うん、待ってて。','じゃ、待とうか。'],a:1,x:'今来たところ＝방금 왔어.'}]}
+]}];
+
+const st={cur:0,ans:{},done:[0,0,0],started:[0,0,0],left:S.map(s=>s.min*60),armed:0};
+const $=s=>document.querySelector(s);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const NUM=['いち','に','さん','よん'];
+
+function lines(g,it){
+  const L=[],k=g.k;
+  if(k==='L1'||k==='L2')L.push(['N',it.i+'　'+it.q],...it.d,['N',it.q]);
+  else if(k==='L3')L.push(['N',it.i],...it.d,['N',it.q]);
+  else if(k==='L4')L.push(['N',it.i]);
+  else L.push(...it.d);
+  if(k==='L3'||k==='L4'||k==='L5'){
+    const sp=k==='L5'?(it.d[0][0]==='M'?'F':'M'):k==='L4'?'F':'N';
+    it.o.forEach((o,j)=>L.push(['N',NUM[j]],[sp,o]));
+  }
+  return L;
+}
+
+let voices=[];
+const hasTTS='speechSynthesis' in window;
+const loadV=()=>{voices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))};
+if(hasTTS){loadV();speechSynthesis.onvoiceschanged=()=>{loadV()}}
+function play(L,btn){
+  speechSynthesis.cancel();
+  document.querySelectorAll('.play.on').forEach(b=>b.classList.remove('on'));
+  let i=0;btn.classList.add('on');
+  const next=()=>{
+    if(!btn.classList.contains('on'))return;
+    if(i>=L.length){btn.classList.remove('on');return}
+    const [s,t]=L[i++],u=new SpeechSynthesisUtterance(t);
+    u.lang='ja-JP';
+    const v=voices.length>1&&s==='M'?voices[1]:voices[0];if(v)u.voice=v;
+    u.pitch=s==='M'?.7:s==='F'?1.35:1;u.rate=.95;
+    u.onend=()=>setTimeout(next,s==='N'?800:350);
+    u.onerror=()=>btn.classList.remove('on');
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+
+function qhtml(si,gi,ii,g,it,n){
+  const key=si+'-'+gi+'-'+ii,v=st.ans[key],d=st.done[si],L=!!g.k;
+  const textOpts=!L||g.k==='L1'||g.k==='L2'||d;
+  const stem=L?(g.k==='L1'||g.k==='L2'?it.q:g.k==='L4'?it.i:''):it.q;
+  const opts=it.o.map((o,j)=>{
+    const c=j+1;let cl='opt';
+    if(v===c)cl+=' sel';
+    if(d){if(c===it.a)cl+=' right';else if(v===c)cl+=' wrong'}
+    return `<button class="${cl}" data-k="${key}" data-v="${c}"${d?' disabled':''}><i>${c}</i><span>${textOpts?o:''}</span></button>`;
+  }).join('');
+  let ex='';
+  if(d){
+    const ok=v===it.a;
+    ex=`<div class="ex"><b class="${ok?'ok':'ng'}">${ok?'정답':v?'오답':'미답'} · 정답 ${it.a}</b>　${it.x}${L?`<details><summary>스크립트 보기</summary>${lines(g,it).map(([s,t])=>`<p>${s==='M'?'男：':s==='F'?'女：':''}${t}</p>`).join('')}</details>`:''}</div>`;
+  }
+  const long=it.long||(L&&textOpts);
+  return `<div class="q" id="q-${key}">${it.p?`<div class="psg">${it.p}</div>`:''}<div class="qh"><span class="qn">${L?(ii+1)+'番':n}</span><div class="stem">${stem}</div></div>${L?`<button class="play" data-k="${key}">▶ 음성 재생</button>`:''}<div class="opts${long?' long':''}">${opts}</div>${ex}</div>`;
+}
+
+const raw=si=>{let c=0,t=0;S[si].groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{t++;if(st.ans[si+'-'+gi+'-'+ii]===it.a)c++}));return [c,t]};
+const unanswered=si=>{let u=0;S[si].groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{if(!st.ans[si+'-'+gi+'-'+ii])u++}));return u};
+
+function render(){
+  const si=st.cur,s=S[si];
+  $('#tabs').innerHTML=S.map((x,i)=>`<button class="tab${i===si?' on':''}${st.done[i]?' fin':''}" data-t="${i}"><b>${x.name}</b><small>${x.ko} · ${x.min?x.min+'분':'음성'}</small></button>`).join('');
+  timer();
+  if(!st.started[si]){
+    const cnt=s.groups.reduce((a,g)=>a+g.items.length,0);
+    $('#book').innerHTML=`<div class="cover"><h1>${s.name}</h1><h2>${s.ko} · ${cnt}문항 · ${s.min?'제한시간 '+s.min+'분':'음성 문제'}</h2><ul>${s.min?'<li>시작하면 타이머가 돌아가고, 시간이 끝나면 자동으로 제출됩니다.</li><li>실제 N3와 같은 문항 수와 제한시간입니다.</li>':'<li>각 문제의 ▶ 버튼을 누르면 일본어 음성이 나옵니다.</li><li>실제 시험은 한 번만 들려줍니다. 한 번만 듣고 답해 보세요.</li><li>휴대폰 무음 모드를 끄고 이어폰을 쓰세요.</li>'}<li>제출하면 채점과 해설이 나옵니다.</li></ul><button class="big" id="start">はじめ · 시작</button>${!s.min&&!hasTTS?'<p class="note">이 브라우저는 음성 재생을 지원하지 않아요. 제출 후 스크립트로 확인할 수 있습니다.</p>':''}<p class="note">모든 문제는 실제 N3 형식에 맞춰 새로 만든 연습 문제입니다.</p></div>`;
+    return;
+  }
+  let n=0;
+  const warn=!s.min&&!(hasTTS&&voices.length)?'<div class="warn">이 기기에서 일본어 음성을 찾지 못했어요. 기기 설정에서 일본어 음성을 추가하거나 다른 브라우저로 열어 주세요. 제출하면 스크립트를 볼 수 있습니다.</div>':'';
+  const body=s.groups.map((g,gi)=>`<section class="grp"><h3>${g.t}</h3><p class="dir">${g.d}</p>${g.p?`<div class="psg">${g.p}</div>`:''}${g.items.map((it,ii)=>qhtml(si,gi,ii,g,it,++n)).join('')}</section>`).join('');
+  let foot;
+  if(st.done[si]){
+    const [c,t]=raw(si),nx=S.findIndex((x,i)=>!st.done[i]);
+    foot=`<div class="foot"><span class="sc">${c} / ${t} 정답</span>${nx>=0?`<button class="big" data-t="${nx}">다음: ${S[nx].ko} →</button>`:''}</div>`;
+  }else{
+    foot=`<div class="foot"><span class="note" id="left">${unanswered(si)}문항 미답</span><button class="big" id="submit">제출하고 채점하기</button></div>`;
+  }
+  $('#book').innerHTML=warn+(st.done[si]?summary(si):'')+body+foot;
+}
+
+function summary(si){
+  let n=0,c=0;const bars=[],wrong=[];
+  S[si].groups.forEach((g,gi)=>{
+    let gc=0;
+    g.items.forEach((it,ii)=>{
+      n++;const k=si+'-'+gi+'-'+ii,v=st.ans[k];
+      if(v===it.a){gc++;return}
+      wrong.push(`<button class="wi" data-go="${k}"><span class="no">${g.k?g.t+'<br>'+(ii+1)+'番':n+'번<br><small>'+g.t+'</small>'}</span><span class="mine">내 답　${v?`<s>${v}. ${it.o[v-1]}</s>`:'미답'}</span><span class="ans">정답　${it.a}. ${it.o[it.a-1]}</span></button>`);
+    });
+    c+=gc;
+    bars.push(`<div class="gb"><span>${g.t}</span><span class="trk"><b style="width:${gc/g.items.length*100}%"></b></span><span>${gc}/${g.items.length}</span></div>`);
+  });
+  return `<div class="sum"><div class="sumtop"><b>${c} / ${n}</b><span>정답률 ${Math.round(c/n*100)}% · 틀린 문제 ${n-c}개</span></div>${bars.join('')}<h4>틀린 문제</h4>${wrong.length?`<div class="wl">${wrong.join('')}</div><p class="note">누르면 해당 문제와 해설로 이동합니다.</p>`:'<p class="allok">모두 맞혔어요!</p>'}</div>`;
+}
+
+function results(){
+  if(st.done.some(x=>!x)){$('#res').innerHTML='';return}
+  const a={k:[0,0],r:[0,0],l:[0,0]};
+  S.forEach((s,si)=>s.groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{a[g.ar][1]++;if(st.ans[si+'-'+gi+'-'+ii]===it.a)a[g.ar][0]++})));
+  const sc={};for(const k in a)sc[k]=Math.round(a[k][0]/a[k][1]*60);
+  const tot=sc.k+sc.r+sc.l,pass=tot>=95&&sc.k>=19&&sc.r>=19&&sc.l>=19;
+  const nm={k:'言語知識（文字・語彙・文法）',r:'読解',l:'聴解'};
+  $('#res').innerHTML=`<div class="sheet"><h2>得点 · 결과</h2><div class="verdict ${pass?'pass':'fail'}">${tot} / 180　${pass?'合格ライン':'不合格ライン'}</div><p style="margin:-8px 0 14px;font-size:15px">전체 ${S.reduce((x,s,i)=>x+raw(i)[1],0)}문항 중 <b>${S.reduce((x,s,i)=>x+raw(i)[0],0)}개</b> 정답 · ${S.map((s,i)=>s.ko+' '+raw(i)[0]+'/'+raw(i)[1]).join(' · ')}</p>${Object.keys(sc).map(k=>`<div class="row"><span>${nm[k]}</span><span class="trk"><b style="width:${sc[k]/60*100}%"></b><s></s></span><span>${sc[k]} / 60</span></div>`).join('')}<p class="note">N3 합격 기준: 총점 95점 이상, 세 영역 모두 19점 이상(빨간 선). 여기 점수는 정답률을 60점 만점으로 환산한 추정치이고, 실제 시험은 척도 점수를 씁니다.</p></div>`;
+}
+
+function submit(si){
+  st.done[si]=1;st.armed=0;
+  if(hasTTS)speechSynthesis.cancel();
+  render();results();
+  window.scrollTo(0,0);
+}
+
+function timer(){
+  const s=S[st.cur],t=$('#timer');
+  if(!s.min){t.textContent='聴解';t.className='';return}
+  t.textContent=fmt(st.left[st.cur]);
+  t.className=st.left[st.cur]<=60&&!st.done[st.cur]?'low':'';
+}
+setInterval(()=>{
+  const i=st.cur;
+  if(!S[i].min||!st.started[i]||st.done[i])return;
+  st.left[i]=Math.max(0,st.left[i]-1);timer();
+  if(!st.left[i])submit(i);
+},1000);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t!==undefined){st.cur=+b.dataset.t;st.armed=0;if(hasTTS)speechSynthesis.cancel();render();window.scrollTo(0,0);return}
+  if(b.dataset.go){const q=document.getElementById('q-'+b.dataset.go);if(q)q.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(b.id==='start'){st.started[st.cur]=1;render();return}
+  if(b.id==='submit'){
+    const u=unanswered(st.cur);
+    if(u&&!st.armed){st.armed=1;b.textContent='미답 '+u+'개 · 그래도 제출';return}
+    submit(st.cur);return;
+  }
+  if(b.classList.contains('play')){
+    if(!hasTTS)return;
+    if(b.classList.contains('on')){b.classList.remove('on');speechSynthesis.cancel();return}
+    const [si,gi,ii]=b.dataset.k.split('-').map(Number),g=S[si].groups[gi];
+    play(lines(g,g.items[ii]),b);return;
+  }
+  if(b.classList.contains('opt')&&!b.disabled){
+    st.ans[b.dataset.k]=+b.dataset.v;
+    b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
+    const l=$('#left');if(l)l.textContent=unanswered(st.cur)+'문항 미답';
+  }
+});
+
+render();
+}
+</script>
+</body></html>
