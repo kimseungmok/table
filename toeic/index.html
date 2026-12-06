@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEIC L&amp;R 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam hall, precise, no decoration
+IDEA: a printed test booklet with a mark sheet, graded in red pen
+PICTURE: the booklet itself: question pages with numbered answer bubbles
+COLOUR/TYPE: paper white on desk grey, black ink, red-pen accent; Noto Serif JP heads, Noto Sans JP body
+LAYOUT: sticky section bar with timer, one centered booklet column, score sheet at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#131518);--paper:light-dark(#fff,#1d2024);--ink:light-dark(#16181b,#ebe9e4);--mute:light-dark(#5f646b,#a2a7ae);--line:light-dark(#d8d5ce,#343840);--red:light-dark(#c4321a,#ff7d60);--ok:light-dark(#17663f,#6bd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .in{max-width:860px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+.ttl{font:700 17px/1.2 "Noto Serif JP",serif}
+#timer{margin-left:auto;font:700 22px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer.low{color:var(--red)}
+#tabs{max-width:860px;margin:auto;padding:0 16px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 8px;text-align:left;min-height:44px;line-height:1.3}
+.tab b{display:block;font-size:13px}.tab small{color:var(--mute);font-size:12px}
+.tab.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.tab.fin b::after{content:" ✓";color:var(--ok)}
+</style>
+<div class="bar"><div class="in"><span class="ttl">TOEIC L&amp;R 모의고사</span><span id="timer">--:--</span></div><div id="tabs"></div></div>
+
+<style>
+main{max-width:860px;margin:auto;padding:18px 12px 60px}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,44px);box-shadow:0 12px 30px -20px #0005}
+.cover{text-align:center;padding:30px 0}
+.cover h1{font:700 clamp(28px,6vw,44px)/1.1 "Noto Serif JP",serif;margin:0 0 6px}
+.cover h2{font:600 18px/1.4 "Noto Serif JP",serif;margin:0 0 18px;color:var(--mute)}
+.cover ul{text-align:left;max-width:460px;margin:0 auto 22px;padding-left:20px;color:var(--mute);font-size:15px}
+.big{background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:12px 28px;font-weight:700;min-height:48px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.grp{margin-bottom:34px}
+.grp h3{font:700 18px/1.3 "Noto Serif JP",serif;margin:0 0 4px;display:inline-block;border:1.5px solid var(--ink);padding:2px 10px}
+.dir{margin:8px 0 14px;font-size:15px}
+.psg{border:1px solid var(--line);padding:14px 16px;margin:0 0 14px;font-size:15.5px;line-height:1.95;border-radius:3px}
+.psg p{margin:0 0 .6em}
+.psg table{border-collapse:collapse;width:100%;font-size:14px}.psg td,.psg th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.bl{display:inline-block;border:1px solid var(--ink);padding:0 8px;font-weight:700;line-height:1.5}
+.q{padding:12px 0;border-top:1px dashed var(--line)}
+.qh{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.qn{flex:none;font-weight:700;border:1.5px solid var(--ink);min-width:30px;text-align:center;padding:0 5px;line-height:1.6;font-size:14px;white-space:nowrap}
+.stem u{text-underline-offset:4px}
+.star{display:inline-block;width:3em;border-bottom:1px solid var(--ink);text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--line)}
+.opt i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.opt.right{border-color:var(--ok)}.opt.right i{border-color:var(--ok);color:var(--ok)}
+.opt.right.sel i{background:var(--ok);color:var(--paper)}
+.opt.wrong{border-color:var(--red)}.opt.wrong i{background:var(--red);border-color:var(--red);color:var(--paper)}
+.opt:disabled{cursor:default}
+.play{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:6px 16px;min-height:44px;font-weight:700;margin:0 0 10px}
+.play.on{background:var(--ink);color:var(--paper)}
+.ex{margin-top:8px;font-size:14.5px;background:light-dark(#faf8f4,#24272c);border-left:3px solid var(--red);padding:8px 12px}
+.ex .ok{color:var(--ok)}.ex .ng{color:var(--red)}
+.ex details{margin-top:6px}.ex summary{cursor:pointer;color:var(--mute)}.ex details p{margin:2px 0}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:2px solid var(--ink);padding-top:16px}
+.foot .sc{font:700 20px/1.3 "Noto Serif JP",serif}
+.sum{border:2px solid var(--ink);border-radius:6px;padding:clamp(14px,3vw,24px);margin-bottom:30px}
+.sumtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.sumtop b{font:700 clamp(34px,8vw,52px)/1 "Noto Serif JP",serif;font-variant-numeric:tabular-nums}
+.sumtop span{color:var(--mute);font-size:15px}
+.gb{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.gb .trk{height:10px}.gb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sum h4{font:700 16px/1.3 "Noto Serif JP",serif;margin:18px 0 8px}
+.sqrow{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:start;margin:6px 0}
+.sqrow>span{font-size:14px;line-height:40px;color:var(--mute)}
+.sqs{display:flex;flex-wrap:wrap;gap:6px}
+.sq{width:40px;height:40px;border-radius:6px;border:0;font-weight:700;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.sq.ok{background:var(--ok)}.sq.ng{background:var(--red)}
+.sq.pk{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #e0a100}
+.peek{display:block;margin:8px 0 0;background:none;border:1px dashed var(--mute);border-radius:6px;padding:6px 14px;min-height:40px;font-size:14px;color:var(--mute)}
+.peek[aria-expanded=true]{border-style:solid;color:var(--ink)}
+.qt,.lt{display:block;font-size:13.5px;line-height:1.5;color:var(--mute);margin-top:2px;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.ex details p{margin:6px 0}
+.trb{display:block;margin:-6px 0 14px;background:none;border:1px dashed var(--mute);border-radius:6px;padding:6px 14px;min-height:40px;font-size:14px;color:var(--mute)}
+.trb[aria-expanded=true]{border-style:solid;color:var(--ink)}
+.psg.tr{background:light-dark(#faf8f4,#24272c);font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;line-height:1.8;margin-top:-6px}
+.allok{color:var(--ok);font-weight:700}
+.mn{display:block;font-size:13px;line-height:1.4;color:var(--mute);margin-top:2px}
+.opt>span{display:block}
+.ex .why{margin:6px 0 0}.ex .oth{margin-top:6px}.ex .oth ul{margin:2px 0 0;padding-left:18px}.ex .oth li{margin:2px 0}.ex .oth li span{color:var(--mute)}
+rt{font-size:.5em;font-weight:400;color:var(--mute);letter-spacing:0}
+.warn{background:light-dark(#fff3ef,#3a2420);border:1px solid var(--red);padding:8px 12px;border-radius:4px;font-size:14px;margin-bottom:14px}
+</style>
+<main><div class="book" id="book"></div>
+
+<style>
+#res{margin-top:22px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,36px)}
+.sheet h2{font:700 24px/1.2 "Noto Serif JP",serif;margin:0 0 4px}
+.verdict{font:700 clamp(28px,7vw,44px)/1.1 "Noto Serif JP",serif;margin:10px 0 18px}
+.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--red)}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.trk{height:12px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.trk b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px}
+.trk s{position:absolute;top:0;bottom:0;left:31.67%;width:2px;background:var(--red)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div id="res"></div></main>
+
+<script>
+{
+const S=[{"name": "Reading Part 5·6", "ko": "1단계: 리딩", "min": 20, "base": 100, "groups": [{"t": "Part 5", "ar": "r", "d": "각 문장의 빈칸에 들어갈 가장 알맞은 말을 (A)~(D) 중에서 고르세요.", "items": [{"q": "The new software allows employees to work more ------- from home.", "o": ["efficient", "efficiently", "efficiency", "efficiencies"], "a": 2, "x": ""}, {"q": "Ms. Patel's ------- of the budget proposal was presented at the board meeting.", "o": ["analyze", "analytical", "analysis", "analyzed"], "a": 3, "x": ""}, {"q": "All visitors must sign in at the front desk ------- entering the building.", "o": ["before", "during", "since", "between"], "a": 1, "x": ""}, {"q": "By the time the shipment arrives, the warehouse staff ------- the storage area.", "o": ["clear", "will have cleared", "cleared", "have cleared"], "a": 2, "x": ""}, {"q": "The marketing team will ------- the results of the customer survey next Monday.", "o": ["attend", "arrive", "depend", "present"], "a": 4, "x": ""}, {"q": "Mr. Kim asked that all reports be sent directly to ------- by Friday.", "o": ["he", "his", "him", "himself"], "a": 3, "x": ""}, {"q": "The committee reached a ------- decision after a two-hour discussion.", "o": ["unanimous", "unanimously", "unanimity", "unanimousness"], "a": 1, "x": ""}, {"q": "------- the weather was poor, the outdoor concert was held as scheduled.", "o": ["Despite", "Although", "Because", "Unless"], "a": 2, "x": ""}, {"q": "Each of the new interns ------- assigned a mentor from the sales department.", "o": ["are", "were", "is", "being"], "a": 3, "x": ""}, {"q": "Please ------- that all lights are turned off before leaving the office.", "o": ["ensure", "assure", "insure", "secure"], "a": 1, "x": ""}, {"q": "The candidate ------- application impressed the hiring manager will be contacted this week.", "o": ["who", "whom", "whose", "which"], "a": 3, "x": ""}, {"q": "The quarterly sales figures were ------- higher than analysts had predicted.", "o": ["significant", "significantly", "significance", "signify"], "a": 2, "x": ""}, {"q": "The conference room is available ------- 9 A.M. to 5 P.M. on weekdays.", "o": ["at", "by", "until", "from"], "a": 4, "x": ""}, {"q": "The annual report ------- to all shareholders last week.", "o": ["sent", "was sent", "has sent", "is sending"], "a": 2, "x": ""}, {"q": "Due to high demand, the product is temporarily ------- of stock.", "o": ["out", "off", "away", "over"], "a": 1, "x": ""}, {"q": "Our customer service representatives are ------- to answer any questions you may have.", "o": ["avail", "availability", "availably", "available"], "a": 4, "x": ""}, {"q": "The project deadline was moved up; -------, the team had to work over the weekend.", "o": ["however", "otherwise", "consequently", "meanwhile"], "a": 3, "x": ""}, {"q": "The company plans to ------- its operations into Southeast Asia next year.", "o": ["expand", "attract", "inform", "prevent"], "a": 1, "x": ""}, {"q": "Ms. Rivera ------- for the company for over ten years when she was promoted to director.", "o": ["works", "has worked", "had worked", "will work"], "a": 3, "x": ""}, {"q": "The manager praised the team for its ------- to detail.", "o": ["attentive", "attention", "attend", "attentively"], "a": 2, "x": ""}, {"q": "The seminar was postponed ------- the speaker's sudden illness.", "o": ["because", "although", "so that", "due to"], "a": 4, "x": ""}, {"q": "Employees who wish to attend the workshop should register ------- online.", "o": ["they", "their", "them", "themselves"], "a": 4, "x": ""}, {"q": "The new policy will take ------- on January 1.", "o": ["effect", "place", "part", "charge"], "a": 1, "x": ""}, {"q": "Ms. Cho was recognized as the most ------- employee of the year.", "o": ["produce", "product", "productive", "productively"], "a": 3, "x": ""}, {"q": "Customers can return items within 30 days ------- they keep the original receipt.", "o": ["as long as", "even though", "so that", "whereas"], "a": 1, "x": ""}, {"q": "The CEO's speech was ------- by everyone who attended the event.", "o": ["applied", "appealed", "approached", "applauded"], "a": 4, "x": ""}, {"q": "The office building, ------- was renovated last year, now has a rooftop garden.", "o": ["that", "which", "where", "what"], "a": 2, "x": ""}, {"q": "Please read the instructions ------- before operating the machine.", "o": ["care", "careful", "carefully", "carefulness"], "a": 3, "x": ""}, {"q": "The supplier agreed to ------- the delivery fee for orders over $500.", "o": ["wave", "wage", "weigh", "waive"], "a": 4, "x": ""}, {"q": "If the shipment had arrived on time, we ------- the order by now.", "o": ["complete", "will complete", "would have completed", "completed"], "a": 3, "x": ""}]}, {"t": "Part 6 (131–134)", "ar": "r", "d": "글을 읽고 빈칸에 들어갈 가장 알맞은 말이나 문장을 (A)~(D) 중에서 고르세요.", "p": "<p><b>To:</b> All Staff<br><b>From:</b> Facilities Management<br><b>Subject:</b> Elevator Maintenance</p><p>Please be advised that the east elevators will be <b class=\"bl\">131</b> for routine maintenance from Monday, March 9, through Wednesday, March 11. During this period, employees are encouraged to use the west elevators or the stairs. <b class=\"bl\">132</b>. We apologize for any inconvenience this may cause.</p><p>If you have mobility concerns, please contact the facilities office at extension 4417, and we will <b class=\"bl\">133</b> alternative arrangements. Thank you for your <b class=\"bl\">134</b>.</p>", "items": [{"q": "", "o": ["close", "closed", "closing", "closure"], "a": 2, "x": "", "long": 0}, {"q": "", "o": ["The work is expected to be completed by Thursday morning.", "The new elevators were installed last year by a local firm.", "Please submit your expense reports by the end of the month.", "The cafeteria will offer a special menu next week."], "a": 1, "x": "", "long": 1}, {"q": "", "o": ["make", "do", "take", "have"], "a": 1, "x": "", "long": 0}, {"q": "", "o": ["patient", "patiently", "patience", "patients"], "a": 3, "x": "", "long": 0}]}, {"t": "Part 6 (135–138)", "ar": "r", "d": "글을 읽고 빈칸에 들어갈 가장 알맞은 말이나 문장을 (A)~(D) 중에서 고르세요.", "p": "<p style=\"text-align:center;font-weight:700\">Grand Opening at Riverside Fitness Center</p><p>Riverside Fitness Center is <b class=\"bl\">135</b> to announce the opening of its new location on Elm Street. Our state-of-the-art facility features modern equipment, a heated pool, and group classes for all fitness levels.</p><p><b class=\"bl\">136</b> the month of April, new members can join for just $19.99 per month. <b class=\"bl\">137</b>. Visit our Web site to schedule a free tour, or stop by any time <b class=\"bl\">138</b> 6 A.M. and 10 P.M.</p>", "items": [{"q": "", "o": ["pleased", "pleasing", "pleasure", "please"], "a": 1, "x": "", "long": 0}, {"q": "", "o": ["Throughout", "Between", "Among", "Upon"], "a": 1, "x": "", "long": 0}, {"q": "", "o": ["The pool was closed for repairs last summer.", "Please return all equipment to its original place.", "This special offer is available only to first-time members.", "Our previous location has received several awards."], "a": 3, "x": "", "long": 1}, {"q": "", "o": ["from", "between", "during", "within"], "a": 2, "x": "", "long": 0}]}, {"t": "Part 6 (139–142)", "ar": "r", "d": "글을 읽고 빈칸에 들어갈 가장 알맞은 말이나 문장을 (A)~(D) 중에서 고르세요.", "p": "<p><b>To:</b> Sales Team<br><b>From:</b> Daniel Ortiz<br><b>Date:</b> May 4<br><b>Re:</b> Client Feedback System</p><p>Starting next month, we will begin using a new online system to collect client feedback. The system will allow us to respond to concerns more <b class=\"bl\">139</b> than before.</p><p>All sales representatives are required to attend a one-hour training session, which <b class=\"bl\">140</b> in Conference Room B on May 18. <b class=\"bl\">141</b>. Those who cannot attend on that date should contact me by May 12 so that I can arrange a <b class=\"bl\">142</b> session.</p>", "items": [{"q": "", "o": ["quick", "quickly", "quicker", "quickness"], "a": 2, "x": "", "long": 0}, {"q": "", "o": ["holds", "will be held", "has held", "was holding"], "a": 2, "x": "", "long": 0}, {"q": "", "o": ["The old system was introduced ten years ago.", "Our sales increased by 15 percent last quarter.", "Please clean the conference room after use.", "Lunch will be provided for all participants."], "a": 4, "x": "", "long": 1}, {"q": "", "o": ["separate", "separated", "separately", "separation"], "a": 1, "x": "", "long": 0}]}, {"t": "Part 6 (143–146)", "ar": "r", "d": "글을 읽고 빈칸에 들어갈 가장 알맞은 말이나 문장을 (A)~(D) 중에서 고르세요.", "p": "<p style=\"text-align:center;font-weight:700\">Local Bakery Expands</p><p>Sunrise Bakery, a family-owned business that opened in 2015, will open its second store next month. The new store will be located in the Westfield Shopping Mall and will <b class=\"bl\">143</b> customers to order cakes online and pick them up the same day.</p><p>\"Our customers have been asking for a more convenient location for years,\" said owner Laura Chen. <b class=\"bl\">144</b>. The bakery is also planning to hire 12 new employees, <b class=\"bl\">145</b> will work at the new location. Ms. Chen expects the store to <b class=\"bl\">146</b> a popular spot for shoppers.</p>", "items": [{"q": "", "o": ["allow", "let", "make", "have"], "a": 1, "x": "", "long": 0}, {"q": "", "o": ["Bread prices have risen across the country.", "The mall is easily accessible by public transportation.", "Ms. Chen studied art in college.", "The bakery closed early on holidays."], "a": 2, "x": "", "long": 1}, {"q": "", "o": ["they", "whom", "most of whom", "which"], "a": 3, "x": "", "long": 0}, {"q": "", "o": ["become", "becoming", "became", "becomes"], "a": 1, "x": "", "long": 0}]}]}];
+const QT={"0-0-0": "새 소프트웨어 덕분에 직원들은 집에서 더 효율적으로 일할 수 있다.", "0-0-1": "예산안에 대한 파텔 씨의 분석이 이사회에서 발표되었다.", "0-0-2": "모든 방문객은 건물에 들어가기 전에 안내 데스크에서 서명해야 한다.", "0-0-3": "배송품이 도착할 때쯤이면 창고 직원들이 보관 구역을 다 치워 놓았을 것이다.", "0-0-4": "마케팅팀은 다음 주 월요일에 고객 설문 결과를 발표할 것이다.", "0-0-5": "김 씨는 모든 보고서를 금요일까지 자신에게 직접 보내 달라고 요청했다.", "0-0-6": "위원회는 2시간의 논의 끝에 만장일치로 결정을 내렸다.", "0-0-7": "날씨가 좋지 않았지만 야외 콘서트는 예정대로 열렸다.", "0-0-8": "새 인턴들은 각각 영업부의 멘토를 배정받는다.", "0-0-9": "사무실을 나가기 전에 모든 조명이 꺼졌는지 꼭 확인해 주세요.", "0-0-10": "지원서로 채용 담당자에게 좋은 인상을 준 지원자는 이번 주에 연락을 받을 것이다.", "0-0-11": "분기 매출액은 분석가들의 예상보다 상당히 높았다.", "0-0-12": "회의실은 평일 오전 9시부터 오후 5시까지 이용할 수 있다.", "0-0-13": "연례 보고서가 지난주 모든 주주에게 발송되었다.", "0-0-14": "수요가 많아 이 제품은 일시적으로 품절이다.", "0-0-15": "저희 고객 서비스 담당자들이 궁금하신 점에 무엇이든 답해 드릴 수 있습니다.", "0-0-16": "프로젝트 마감이 앞당겨졌고, 그 결과 팀은 주말에도 일해야 했다.", "0-0-17": "그 회사는 내년에 동남아시아로 사업을 확장할 계획이다.", "0-0-18": "리베라 씨는 이사로 승진했을 때 그 회사에서 10년 넘게 일해 온 상태였다.", "0-0-19": "관리자는 팀의 꼼꼼함을 칭찬했다.", "0-0-20": "세미나는 연사의 갑작스러운 병 때문에 연기되었다.", "0-0-21": "워크숍에 참석하려는 직원은 온라인으로 직접 등록해야 한다.", "0-0-22": "새 정책은 1월 1일부터 시행된다.", "0-0-23": "조 씨는 올해 가장 생산성이 높은 직원으로 인정받았다.", "0-0-24": "고객은 원본 영수증을 보관하고 있는 한 30일 이내에 상품을 반품할 수 있다.", "0-0-25": "CEO의 연설은 행사에 참석한 모든 사람에게 박수를 받았다.", "0-0-26": "그 사무실 건물은 작년에 개조되었는데, 지금은 옥상 정원이 있다.", "0-0-27": "기계를 작동하기 전에 설명서를 주의 깊게 읽어 주세요.", "0-0-28": "공급업체는 500달러가 넘는 주문에 대해 배송비를 면제해 주기로 했다.", "0-0-29": "배송품이 제때 도착했다면 우리는 지금쯤 주문을 다 처리했을 것이다."};
+const TR={"0-1": "<p><b>수신:</b> 전 직원<br><b>발신:</b> 시설관리팀<br><b>제목:</b> 엘리베이터 정비</p><p>3월 9일 월요일부터 3월 11일 수요일까지 정기 정비를 위해 동쪽 엘리베이터가 <b class=\"bl\">131</b> 예정임을 알려 드립니다. 이 기간에는 서쪽 엘리베이터나 계단을 이용해 주시기 바랍니다. <b class=\"bl\">132</b>. 불편을 드려 죄송합니다.</p><p>이동에 어려움이 있으신 분은 내선 4417번 시설관리실로 연락해 주시면 다른 방법을 <b class=\"bl\">133</b> 드리겠습니다. <b class=\"bl\">134</b>에 감사드립니다.</p>", "0-2": "<p style=\"text-align:center;font-weight:700\">리버사이드 피트니스 센터 개장</p><p>리버사이드 피트니스 센터가 엘름 스트리트에 새 지점을 열게 되어 <b class=\"bl\">135</b>. 최신 시설에는 현대식 운동 기구, 온수 수영장, 모든 체력 수준을 위한 그룹 수업이 갖춰져 있습니다.</p><p>4월 <b class=\"bl\">136</b> 신규 회원은 월 19.99달러에 가입할 수 있습니다. <b class=\"bl\">137</b>. 웹사이트에서 무료 견학을 예약하시거나, 오전 6시<b class=\"bl\">138</b> 오후 10시 사이에 언제든 방문해 주세요.</p>", "0-3": "<p><b>수신:</b> 영업팀<br><b>발신:</b> 대니얼 오르티스<br><b>날짜:</b> 5월 4일<br><b>제목:</b> 고객 피드백 시스템</p><p>다음 달부터 고객 피드백을 수집하는 새 온라인 시스템을 사용합니다. 이 시스템으로 우리는 고객의 불만에 예전보다 더 <b class=\"bl\">139</b> 대응할 수 있습니다.</p><p>모든 영업 담당자는 1시간짜리 교육에 참석해야 하며, 교육은 5월 18일 B 회의실에서 <b class=\"bl\">140</b>. <b class=\"bl\">141</b>. 그날 참석할 수 없는 분은 제가 <b class=\"bl\">142</b> 교육을 마련할 수 있도록 5월 12일까지 저에게 연락해 주세요.</p>", "0-4": "<p style=\"text-align:center;font-weight:700\">동네 빵집, 지점 확장</p><p>2015년에 문을 연 가족 경영 빵집 선라이즈 베이커리가 다음 달 두 번째 매장을 엽니다. 새 매장은 웨스트필드 쇼핑몰에 들어서며, 고객이 온라인으로 케이크를 주문하고 당일에 찾아갈 수 <b class=\"bl\">143</b>.</p><p>\"고객들이 몇 년 동안 더 편리한 위치를 요청해 왔습니다\"라고 대표 로라 첸은 말했습니다. <b class=\"bl\">144</b>. 빵집은 또 신규 직원 12명을 채용할 계획이며, <b class=\"bl\">145</b> 새 매장에서 일하게 됩니다. 첸 씨는 이 매장이 쇼핑객들에게 인기 있는 곳이 <b class=\"bl\">146</b> 기대하고 있습니다.</p>"};
+const EXP={"0-0-0": "동사 work를 꾸미는 자리이므로 부사 efficiently가 정답. more는 비교급을 만들 뿐 품사를 바꾸지 않아요. efficient(형용사)는 명사를, efficiency(명사)는 주어·목적어 자리에 와요.", "0-0-1": "소유격 Ms. Patel's 뒤, 전치사 of 앞은 명사 자리 → analysis. 소유격 뒤에는 동사(analyze)나 형용사(analytical)가 혼자 올 수 없어요.", "0-0-2": "건물에 들어가기 '전에' 안내 데스크에서 서명 → before + -ing. during 뒤에는 명사(during the meeting)가 오고, since는 '~이후로 계속', between은 두 대상 사이라 문맥에 맞지 않아요.", "0-0-3": "By the time + 현재시제(arrives)는 미래의 기준 시점이에요. 그 시점까지 '이미 끝나 있을 일'은 미래완료 will have p.p. 시간 부사절의 현재시제를 보고 과거나 현재완료를 고르지 않도록 주의하세요.", "0-0-4": "목적어 the results(결과)를 '발표하다' → present. attend는 회의·행사에 참석하다, arrive와 depend는 목적어를 바로 받지 못하는 자동사(arrive at, depend on)예요.", "0-0-5": "전치사 to의 목적어 자리 → 목적격 him. himself는 주어와 같은 대상을 다시 가리킬 때 쓰는데, 이 절의 주어는 all reports라 맞지 않아요.", "0-0-6": "관사 a와 명사 decision 사이는 명사를 꾸미는 형용사 자리 → unanimous(만장일치의). 부사 unanimously는 동사를 꾸밀 때(voted unanimously) 써요.", "0-0-7": "빈칸 뒤에 주어+동사(the weather was)가 있으니 접속사 자리이고, 날씨가 나빴는데도 열렸다는 양보 → Although. Despite는 같은 뜻이지만 전치사라 명사만 받아요(Despite the poor weather).", "0-0-8": "주어는 Each(각각)라서 단수 취급 → is. of the new interns는 수식어일 뿐이에요. 복수 명사 interns에 끌려 are를 고르는 것이 대표 함정이에요.", "0-0-9": "ensure that ~ 은 '~을 확실히 하다'. assure는 사람 목적어가 필요하고(assure you that), insure는 보험에 들다, secure는 확보하다라 that절과 어울리지 않아요. 고난도 어휘 함정이에요.", "0-0-10": "빈칸 뒤에 관사 없는 명사 application이 바로 오고, '그 지원자의 지원서'라는 소유 관계 → whose. who·whom 뒤에는 동사나 주어+동사가 와야 해요.", "0-0-11": "형용사 비교급 higher를 꾸미는 자리 → 부사 significantly(상당히). 형용사·부사 앞에서 정도를 나타낼 때는 부사를 써요.", "0-0-12": "뒤의 to 5 P.M.과 짝을 이루는 from A to B(A부터 B까지)가 정답. until도 '~까지'지만 시작점이 없고, at은 한 시점, by는 기한이에요.", "0-0-13": "보고서는 보내지는 대상이고(수동), last week가 과거 → 과거 수동태 was sent. sent 단독은 능동(보고서가 무엇을 보냈다)이 되고, has sent는 last week와 함께 쓸 수 없어요.", "0-0-14": "out of stock(재고가 없는)은 통째로 외우는 표현이에요. 반대는 in stock. high demand(높은 수요) 때문이라는 앞부분과도 이어져요.", "0-0-15": "be동사 are 뒤 보어 자리 → 형용사 available(시간이 되는, 이용 가능한). be available to do는 '~할 수 있다(응대 가능하다)'는 뜻으로 자주 나와요.", "0-0-16": "마감이 앞당겨졌다(원인) → 주말에도 일해야 했다(결과) → 결과의 접속부사 consequently. however는 역접, otherwise는 '그렇지 않으면', meanwhile은 '그동안'이에요.", "0-0-17": "사업(operations)을 동남아로 '확장하다' → expand into. attract는 끌어들이다, inform은 알리다, prevent는 막다로 into와 어울리지 않아요.", "0-0-18": "승진한 과거 시점(was promoted)보다 앞서 10년 넘게 계속 일해 온 것 → 과거완료 had worked. 현재완료 has worked는 '지금까지'라 과거 기준과 맞지 않아요.", "0-0-19": "소유격 its 뒤는 명사 자리 → attention. attention to detail(세부 사항에 대한 주의, 꼼꼼함)은 자주 나오는 표현이에요.", "0-0-20": "빈칸 뒤가 명사구(the speaker's sudden illness)이므로 전치사가 필요하고, 이유를 나타내는 due to(~때문에)가 정답. because는 접속사라 주어+동사가 와야 해요(because the speaker was ill).", "0-0-21": "register oneself(직접 등록하다)처럼 주어 employees가 스스로 하는 동작을 강조 → 재귀대명사 themselves. 목적격 them을 쓰면 다른 사람들을 등록시킨다는 뜻이 돼요.", "0-0-22": "법·규정이 '시행되다'는 take effect. take place는 행사가 열리다, take part는 참가하다, take charge는 책임을 맡다로 policy와 어울리지 않아요.", "0-0-23": "the most와 명사 employee 사이는 형용사 최상급 자리 → productive(생산적인). 부사 productively는 명사를 꾸밀 수 없어요.", "0-0-24": "영수증을 보관한다는 '조건' 아래 반품 가능 → as long as(~하는 한). even though는 양보, so that은 목적, whereas는 대조예요.", "0-0-25": "연설이 모두에게 '박수를 받았다' → applauded. 철자가 비슷한 ap- 단어들로 만든 함정이에요. apply는 적용하다·지원하다, appeal은 호소하다(자동사), approach는 다가가다예요.", "0-0-26": "콤마 뒤 계속적 용법에는 that을 쓸 수 없어서 which가 정답. 빈칸 뒤에 주어 없이 동사(was renovated)가 오니 관계부사 where도 안 되고, what은 선행사를 받을 수 없어요.", "0-0-27": "목적어(the instructions)까지 갖춘 완전한 문장 뒤에서 동사 read를 꾸미는 부사 자리 → carefully.", "0-0-28": "요금을 '면제해 주다'는 waive. wave(손을 흔들다)와 발음이 같아 리스닝에서도 헷갈리는 고난도 어휘예요. wage는 임금, weigh는 무게를 달다예요.", "0-0-29": "If절이 had arrived(가정법 과거완료)이므로 주절은 would have p.p. 가 짝이에요. by now 때문에 혼합가정(would complete)도 떠올릴 수 있지만 보기에 없으니, 과거 사실의 반대를 나타내는 would have completed가 정답이에요.", "0-1-0": "will be 뒤에서 엘리베이터가 '닫히는(운행 중지되는)' 수동의 의미 → 과거분사 closed. closing을 쓰면 엘리베이터가 무언가를 닫는다는 능동 진행이 되고, closure는 명사라 be 뒤 보어로 어색해요.", "0-1-1": "앞 문장은 정비 기간 동안 다른 엘리베이터를 쓰라는 안내, 뒤 문장은 불편에 대한 사과예요. 그 사이에는 정비가 언제 끝나는지 알려 주는 (A)가 자연스러워요. 나머지는 정비 공지와 관계없는 내용이에요.", "0-1-2": "make arrangements(준비하다, 조치를 마련하다)는 정해진 짝꿍 표현이에요. do·take·have는 arrangements와 함께 쓰지 않아요.", "0-1-3": "소유격 your 뒤 명사 자리이고, 공지 끝의 '양해(인내)에 감사드립니다' → patience. patients는 '환자들'이라는 다른 명사예요.", "0-2-0": "사람(센터)이 '기쁜' 감정을 느끼는 것 → 과거분사 pleased. be pleased to announce(알리게 되어 기쁘다)는 공지·광고 첫 문장에 자주 나와요. pleasing은 '기쁘게 하는'이라 주어가 기쁨을 주는 쪽이 돼요.", "0-2-1": "4월 '한 달 내내' 할인 → throughout the month(그 달 내내). between은 두 대상 사이, among은 셋 이상 사이, upon은 '~하자마자'예요.", "0-2-2": "앞 문장이 신규 회원 할인 가격이므로, 그 할인의 조건을 덧붙이는 (C)가 이어져요. (A)는 과거 수리 이야기, (B)는 시설 이용 규칙, (D)는 이전 지점 이야기라 흐름과 맞지 않아요.", "0-2-3": "뒤에 and가 있으므로 between A and B(A와 B 사이)가 짝이에요. from이면 from 6 A.M. to 10 P.M.처럼 to가 와야 해요.", "0-3-0": "동사 respond를 꾸미는 부사 자리 → quickly. more가 앞에 있으니 more quickly(더 빨리)라는 비교급이 돼요. quicker는 형용사 비교급이라 more와 함께 쓸 수 없어요.", "0-3-1": "교육은 '열리는' 대상(수동)이고, 메모 날짜(5월 4일)보다 뒤인 5월 18일의 일 → 미래 수동태 will be held. holds·has held·was holding은 모두 능동이라 교육이 무언가를 연다는 뜻이 돼요.", "0-3-2": "앞 문장이 교육 일시·장소 안내이므로, 교육 참가자에 대한 추가 안내(점심 제공)인 (D)가 이어져요. (A)는 예전 시스템, (B)는 매출 실적, (C)는 회의실 사용 규칙이라 흐름이 끊겨요.", "0-3-3": "관사 a와 명사 session 사이는 형용사 자리 → separate(별도의). separated는 '분리된(떨어진)', separately는 부사라 명사를 꾸밀 수 없어요.", "0-4-0": "빈칸 뒤 customers to order의 to부정사가 단서 → allow + 목적어 + to do(~가 …하게 해 주다). let·make·have는 목적어 뒤에 to 없는 동사원형이 와야 해요(let customers order).", "0-4-1": "앞 문장이 '더 편리한 위치'를 원했다는 고객 이야기이므로, 새 매장이 있는 쇼핑몰이 대중교통으로 가기 쉽다는 (B)가 이유를 뒷받침해요. 나머지는 위치의 편리함과 관계없어요.", "0-4-2": "콤마 뒤에서 앞 문장과 이어지려면 접속사 역할이 필요해요. they는 접속사가 없어 두 문장이 그냥 붙고, whom은 뒤에 주어가 빠진 동사(will work)가 와서 안 돼요. '그중 대부분은'이라는 most of whom은 주어 역할을 해서 정답이에요. which는 사람(employees)을 받지 않아요.", "0-4-3": "expect + 목적어 + to do 구조라 to 뒤에는 동사원형 become이 와요. 시제나 인칭에 따라 형태를 바꾼 보기는 모두 틀려요."};
+const MEAN={"0-0-0": ["효율적인 (형용사)", "효율적으로 (부사)", "효율성 (명사)", "효율성들 (복수 명사)"], "0-0-1": ["분석하다 (동사)", "분석적인 (형용사)", "분석 (명사)", "분석했다 / 분석된"], "0-0-2": ["~하기 전에", "~하는 동안 (+명사)", "~이후로", "~사이에"], "0-0-3": ["치우다 (현재)", "치워 두었을 것이다 (미래완료)", "치웠다 (과거)", "치웠다 (현재완료)"], "0-0-4": ["참석하다", "도착하다 (자동사)", "의존하다 (자동사, +on)", "발표하다, 제시하다"], "0-0-5": ["그는 (주격)", "그의 (소유격)", "그를/그에게 (목적격)", "그 자신 (재귀대명사)"], "0-0-6": ["만장일치의 (형용사)", "만장일치로 (부사)", "만장일치 (명사)", "만장일치임 (드문 명사형)"], "0-0-7": ["~에도 불구하고 (전치사)", "비록 ~이지만 (접속사)", "~때문에 (접속사)", "~하지 않는다면 (접속사)"], "0-0-8": ["~이다 (복수 현재)", "~였다 (복수 과거)", "~이다 (단수 현재)", "~인 중 (동사 불가)"], "0-0-9": ["확실히 하다 (+that절)", "(사람에게) 장담하다", "보험에 들다", "확보하다, 고정하다"], "0-0-10": ["~하는 사람 (주격)", "~하는 사람을 (목적격)", "그 사람의 (소유격)", "~하는 것 (사물)"], "0-0-11": ["상당한 (형용사)", "상당히 (부사)", "중요성 (명사)", "의미하다 (동사)"], "0-0-12": ["~에 (시점)", "~까지 (기한)", "~까지 (계속)", "~부터"], "0-0-13": ["보냈다 (능동 과거)", "보내졌다 (수동 과거)", "보냈다 (능동 현재완료)", "보내고 있다 (능동 진행)"], "0-0-14": ["밖에 (out of stock: 품절)", "떨어져서", "멀리", "넘어서, 끝나서"], "0-0-15": ["도움이 되다 (동사, avail oneself of)", "이용 가능성 (명사)", "(거의 쓰지 않는 부사형)", "이용 가능한, 시간이 되는 (형용사)"], "0-0-16": ["그러나", "그렇지 않으면", "그 결과", "그동안, 한편"], "0-0-17": ["확장하다", "끌어들이다", "알리다", "막다"], "0-0-18": ["일한다 (현재)", "일해 왔다 (현재완료)", "일해 왔었다 (과거완료)", "일할 것이다 (미래)"], "0-0-19": ["주의 깊은 (형용사)", "주의, 관심 (명사)", "참석하다 (동사)", "주의 깊게 (부사)"], "0-0-20": ["~때문에 (접속사)", "비록 ~지만 (접속사)", "~하도록 (접속사)", "~때문에 (전치사)"], "0-0-21": ["그들은 (주격)", "그들의 (소유격)", "그들을 (목적격, 다른 사람)", "그들 자신 (재귀)"], "0-0-22": ["효력 (take effect: 시행되다)", "장소 (take place: 열리다)", "부분 (take part: 참가하다)", "책임 (take charge: 맡다)"], "0-0-23": ["생산하다 (동사)", "제품 (명사)", "생산적인 (형용사)", "생산적으로 (부사)"], "0-0-24": ["~하는 한 (조건)", "비록 ~지만", "~하도록", "반면에"], "0-0-25": ["적용된, 지원된", "호소된 (보통 자동사)", "다가간, 접근된", "박수갈채를 받은"], "0-0-26": ["~하는 (콤마 뒤 사용 불가)", "그런데 그것은 (계속적 용법)", "~하는 곳 (관계부사)", "~하는 것 (선행사 없음)"], "0-0-27": ["주의 (명사/동사)", "주의 깊은 (형용사)", "주의 깊게 (부사)", "신중함 (명사)"], "0-0-28": ["손을 흔들다", "임금 (명사) / (전쟁을) 벌이다", "무게를 달다", "(요금·권리를) 면제하다, 포기하다"], "0-0-29": ["완료하다 (현재)", "완료할 것이다 (미래)", "완료했을 것이다 (가정법 과거완료)", "완료했다 (과거)"], "0-1-0": ["닫다 (동사원형)", "닫힌, 운행 중지된 (과거분사)", "닫는 중인 (현재분사)", "폐쇄 (명사)"], "0-1-1": ["작업은 목요일 아침까지 끝날 예정입니다.", "새 엘리베이터는 작년에 지역 업체가 설치했습니다.", "경비 보고서를 월말까지 제출해 주세요.", "구내식당은 다음 주에 특별 메뉴를 제공합니다."], "0-1-2": ["만들다 (make arrangements: 준비하다)", "하다", "가져가다", "가지다"], "0-1-3": ["참을성 있는 (형용사) / 환자 (명사)", "참을성 있게 (부사)", "인내, 양해 (명사)", "환자들 (복수 명사)"], "0-2-0": ["기쁜 (감정을 느끼는)", "기쁘게 하는, 즐거운", "기쁨 (명사)", "기쁘게 하다 (동사)"], "0-2-1": ["~내내", "(둘) 사이에", "(셋 이상) 사이에", "~하자마자, ~위에"], "0-2-2": ["수영장은 지난여름 수리로 문을 닫았습니다.", "모든 기구는 원래 자리에 돌려놓아 주세요.", "이 특별 할인은 처음 가입하는 회원에게만 적용됩니다.", "이전 지점은 여러 상을 받았습니다."], "0-2-3": ["~부터 (from A to B)", "~사이에 (between A and B)", "~동안 (+기간 명사)", "~이내에"], "0-3-0": ["빠른 (형용사)", "빠르게 (부사)", "더 빠른 (형용사 비교급)", "빠름 (명사)"], "0-3-1": ["연다 (능동 현재)", "열릴 것이다 (미래 수동)", "열었다 (능동 현재완료)", "열고 있었다 (능동 과거진행)"], "0-3-2": ["기존 시스템은 10년 전에 도입되었습니다.", "지난 분기 매출이 15퍼센트 증가했습니다.", "회의실 사용 후에는 청소해 주세요.", "모든 참가자에게 점심이 제공됩니다."], "0-3-3": ["별도의 (형용사)", "분리된, 헤어진", "따로 (부사)", "분리 (명사)"], "0-4-0": ["허락하다 (+목적어+to do)", "~하게 하다 (+목적어+동사원형)", "~하게 만들다 (+목적어+동사원형)", "~하게 시키다 (+목적어+동사원형)"], "0-4-1": ["빵 가격이 전국적으로 올랐습니다.", "그 쇼핑몰은 대중교통으로 쉽게 갈 수 있습니다.", "첸 씨는 대학에서 미술을 전공했습니다.", "빵집은 공휴일에 일찍 문을 닫았습니다."], "0-4-2": ["그들은 (접속사 없음)", "그 사람들을 (목적격)", "그들 중 대부분은 (주어 역할)", "그것은 (사물)"], "0-4-3": ["되다 (동사원형)", "되는 중 (-ing)", "되었다 (과거)", "된다 (3인칭 단수 현재)"]};
+const FURI={};
+const fu=(on,s)=>on&&FURI[s]||s;
+const st={cur:0,ans:{},done:[0,0,0],started:[0,0,0],left:S.map(s=>s.min*60),armed:0,open:{},peek:{},tr:{}};
+const $=s=>document.querySelector(s);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const NUM=['いち','に','さん','よん'],L4='ABCD';
+
+function lines(g,it){
+  const L=[],k=g.k;
+  if(k==='L1'||k==='L2')L.push(['N',it.i+'　'+it.q],...it.d,['N',it.q]);
+  else if(k==='L3')L.push(['N',it.i],...it.d,['N',it.q]);
+  else if(k==='L4')L.push(['N',it.i]);
+  else L.push(...it.d);
+  if(k==='L3'||k==='L4'||k==='L5'){
+    const sp=k==='L5'?(it.d[0][0]==='M'?'F':'M'):k==='L4'?'F':'N';
+    it.o.forEach((o,j)=>L.push(['N',NUM[j]],[sp,o]));
+  }
+  return L;
+}
+
+let voices=[];
+const hasTTS='speechSynthesis' in window;
+const loadV=()=>{voices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))};
+if(hasTTS){loadV();speechSynthesis.onvoiceschanged=()=>{loadV()}}
+function play(L,btn){
+  speechSynthesis.cancel();
+  document.querySelectorAll('.play.on').forEach(b=>b.classList.remove('on'));
+  let i=0;btn.classList.add('on');
+  const next=()=>{
+    if(!btn.classList.contains('on'))return;
+    if(i>=L.length){btn.classList.remove('on');return}
+    const [s,t]=L[i++],u=new SpeechSynthesisUtterance(t);
+    u.lang='ja-JP';
+    const v=voices.length>1&&s==='M'?voices[1]:voices[0];if(v)u.voice=v;
+    u.pitch=s==='M'?.7:s==='F'?1.35:1;u.rate=.95;
+    u.onend=()=>setTimeout(next,s==='N'?800:350);
+    u.onerror=()=>btn.classList.remove('on');
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+
+function psg(id,p,d,can){
+  if(!can||!TR[id])return `<div class="psg">${fu(d,p)}</div>`;
+  const on=!!st.tr[id];
+  return `<div class="psg">${fu(d||on,p)}</div><button class="trb" data-tr="${id}" aria-expanded="${on}">${on?'번역 가리기':'번역 보기'}</button>${on?`<div class="psg tr">${TR[id]}</div>`:''}`;
+}
+
+// Korean line for each entry of lines(g,it), in the same order.
+function ltr(g,it,key){
+  const T=QT[key]||{},d=T.d||[],k=g.k,R=[];
+  if(k==='L1'||k==='L2')R.push(T.i+' '+T.q,...d,T.q);
+  else if(k==='L3')R.push(T.i,...d,T.q);
+  else if(k==='L4')R.push(T.i);
+  else R.push(...d);
+  if(k==='L3'||k==='L4'||k==='L5')it.o.forEach((o,j)=>R.push('',MEAN[key][j]));
+  return R;
+}
+
+function qhtml(si,gi,ii,g,it,n){
+  const key=si+'-'+gi+'-'+ii,v=st.ans[key],d=st.done[si],L=!!g.k;
+  const pk=!d&&!!st.open[key],show=d||pk;
+  const textOpts=!L||g.k==='L1'||g.k==='L2'||show;
+  const stem=L?(g.k==='L1'||g.k==='L2'?it.q:g.k==='L4'?it.i:''):it.q;
+  const opts=it.o.map((o,j)=>{
+    const c=j+1;let cl='opt';
+    if(v===c)cl+=' sel';
+    if(d){if(c===it.a)cl+=' right';else if(v===c)cl+=' wrong'}
+    else if(pk&&c===it.a)cl+=' right';
+    return `<button class="${cl}" data-k="${key}" data-v="${c}"${d?' disabled':''}><i>${L4[j]}</i><span>${textOpts?fu(show,o):''}${show?`<small class="mn">${MEAN[key][j]}</small>`:''}</span></button>`;
+  }).join('');
+  let ex='';
+  if(show){
+    const ok=v===it.a;
+    const head=d?`<b class="${ok?'ok':'ng'}">${ok?'정답':v?'오답':'미답'} · 정답 (${L4[it.a-1]})</b>${v&&!ok?`　(내 답 (${L4[v-1]}))`:''}`:`<b class="ok">정답 (${L4[it.a-1]})</b>`;
+    const oth=it.o.map((o,j)=>j+1===it.a?'':`<li>(${L4[j]}) ${fu(1,o)} <span>→ ${MEAN[key][j]}</span></li>`).join('');
+    ex=`<div class="ex">${head}<p class="why"><b>정답 이유</b>　${fu(1,EXP[key]||it.x)}</p><div class="oth"><b>다른 보기</b><ul>${oth}</ul></div>${L?`<details><summary>스크립트·번역 보기</summary>${(R=>lines(g,it).map(([s,t],i)=>`<p>${s==='M'?'男：':s==='F'?'女：':''}${fu(1,t)}${R[i]?`<small class="lt">${R[i]}</small>`:''}</p>`).join(''))(ltr(g,it,key))}</details>`:''}</div>`;
+  }
+  const T=QT[key]||{},qtx=!show?'':!L?QT[key]:g.k==='L1'||g.k==='L2'?T.q:g.k==='L4'?T.i:'';
+  const peek=d?'':`<button class="peek" data-pk="${key}" aria-expanded="${pk}">${pk?'정답·풀이 가리기':'정답·풀이 보기'}</button>`;
+  const long=it.long||(L&&textOpts);
+  return `<div class="q" id="q-${key}">${it.p?psg(key,it.p,d,1):''}<div class="qh"><span class="qn">${L?(ii+1)+'番':(S[si].base||0)+n}</span><div class="stem">${fu(show,stem)}${qtx?`<small class="qt">${qtx}</small>`:''}</div></div>${L?`<button class="play" data-k="${key}">▶ 음성 재생</button>`:''}<div class="opts${long?' long':''}">${opts}</div>${peek}${ex}</div>`;
+}
+
+const raw=si=>{let c=0,t=0;S[si].groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{t++;if(st.ans[si+'-'+gi+'-'+ii]===it.a)c++}));return [c,t]};
+const unanswered=si=>{let u=0;S[si].groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{if(!st.ans[si+'-'+gi+'-'+ii])u++}));return u};
+
+function render(){
+  const si=st.cur,s=S[si];
+  $('#tabs').innerHTML=S.map((x,i)=>`<button class="tab${i===si?' on':''}${st.done[i]?' fin':''}" data-t="${i}"><b>${x.name}</b><small>${x.ko} · ${x.min?x.min+'분':'음성'}</small></button>`).join('');
+  timer();
+  if(!st.started[si]){
+    const cnt=s.groups.reduce((a,g)=>a+g.items.length,0);
+    $('#book').innerHTML=`<div class="cover"><h1>${s.name}</h1><h2>${s.ko} · ${cnt}문항 · ${s.min?'제한시간 '+s.min+'분':'음성 문제'}</h2><ul>${s.min?'<li>시작하면 타이머가 돌아가고, 시간이 끝나면 자동으로 제출됩니다.</li><li>1단계는 리딩 Part 5·6(101~146번)이에요. 실제 시험에서 이 두 파트에 쓰는 시간에 맞춰 20분으로 잡았어요.</li>':'<li>각 문제의 ▶ 버튼을 누르면 일본어 음성이 나옵니다.</li><li>실제 시험은 한 번만 들려줍니다. 한 번만 듣고 답해 보세요.</li><li>휴대폰 무음 모드를 끄고 이어폰을 쓰세요.</li>'}<li>제출하면 채점과 해설이 나옵니다.</li></ul><button class="big" id="start">はじめ · 시작</button>${!s.min&&!hasTTS?'<p class="note">이 브라우저는 음성 재생을 지원하지 않아요. 제출 후 스크립트로 확인할 수 있습니다.</p>':''}<p class="note">실제 TOEIC 형식에 맞춰 새로 만든 연습 문제입니다(기출 아님). ETS와 관계없는 개인 학습용 사이트예요.</p></div>`;
+    return;
+  }
+  let n=0;
+  const warn=!s.min&&!(hasTTS&&voices.length)?'<div class="warn">이 기기에서 일본어 음성을 찾지 못했어요. 기기 설정에서 일본어 음성을 추가하거나 다른 브라우저로 열어 주세요. 제출하면 스크립트를 볼 수 있습니다.</div>':'';
+  const body=s.groups.map((g,gi)=>`<section class="grp"><h3>${g.t}</h3><p class="dir">${fu(st.done[si],g.d)}</p>${g.p?psg(si+'-'+gi,g.p,st.done[si],1):''}${g.items.map((it,ii)=>qhtml(si,gi,ii,g,it,++n)).join('')}</section>`).join('');
+  let foot;
+  if(st.done[si]){
+    const [c,t]=raw(si),nx=S.findIndex((x,i)=>!st.done[i]);
+    foot=`<div class="foot"><span class="sc">${c} / ${t} 정답</span>${nx>=0?`<button class="big" data-t="${nx}">다음: ${S[nx].ko} →</button>`:''}</div>`;
+  }else{
+    foot=`<div class="foot"><span class="note" id="left">${unanswered(si)}문항 미답</span><button class="big" id="submit">제출하고 채점하기</button></div>`;
+  }
+  $('#book').innerHTML=warn+(st.done[si]?summary(si):'')+body+foot;
+}
+
+function summary(si){
+  let n=0,c=0;const bars=[],rows=[];
+  S[si].groups.forEach((g,gi)=>{
+    let gc=0;const sq=[];
+    g.items.forEach((it,ii)=>{
+      n++;const k=si+'-'+gi+'-'+ii,ok=st.ans[k]===it.a,pkd=st.peek[k]?' pk':'';
+      if(ok)gc++;
+      sq.push(`<button class="sq ${ok?'ok':'ng'}${pkd}" data-go="${k}" aria-label="${g.k?g.t+' '+(ii+1)+'番':((S[si].base||0)+n)+'번'} ${ok?'정답':'오답'}${pkd?' (풀이 중 정답 확인)':''}">${g.k?ii+1:(S[si].base||0)+n}</button>`);
+    });
+    c+=gc;
+    bars.push(`<div class="gb"><span>${g.t}</span><span class="trk"><b style="width:${gc/g.items.length*100}%"></b></span><span>${gc}/${g.items.length}</span></div>`);
+    rows.push(`<div class="sqrow"><span>${g.t}</span><div class="sqs">${sq.join('')}</div></div>`);
+  });
+  return `<div class="sum"><div class="sumtop"><b>${c} / ${n}</b><span>정답률 ${Math.round(c/n*100)}% · 틀린 문제 ${n-c}개</span></div>${bars.join('')}<h4>문제별 결과</h4>${rows.join('')}<p class="note">초록은 정답, 빨강은 오답·미답이에요. 노란 테두리는 푸는 중에 정답을 미리 본 문제예요. 번호를 누르면 그 문제의 해설로 이동해요.</p></div>`;
+}
+
+function results(){$('#res').innerHTML=''}
+
+function submit(si){
+  st.done[si]=1;st.armed=0;
+  if(hasTTS)speechSynthesis.cancel();
+  render();results();
+  window.scrollTo(0,0);
+}
+
+function timer(){
+  const s=S[st.cur],t=$('#timer');
+  if(!s.min){t.textContent='聴解';t.className='';return}
+  t.textContent=fmt(st.left[st.cur]);
+  t.className=st.left[st.cur]<=60&&!st.done[st.cur]?'low':'';
+}
+setInterval(()=>{
+  const i=st.cur;
+  if(!S[i].min||!st.started[i]||st.done[i])return;
+  st.left[i]=Math.max(0,st.left[i]-1);timer();
+  if(!st.left[i])submit(i);
+},1000);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t!==undefined){st.cur=+b.dataset.t;st.armed=0;if(hasTTS)speechSynthesis.cancel();render();window.scrollTo(0,0);return}
+  if(b.dataset.pk||b.dataset.tr){
+    const a=b.dataset.pk?'pk':'tr',k=b.dataset[a],y=b.getBoundingClientRect().top;
+    if(a==='pk'){st.open[k]=!st.open[k];if(st.open[k])st.peek[k]=1}else st.tr[k]=!st.tr[k];
+    render();
+    const nb=document.querySelector('[data-'+a+'="'+k+'"]');if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y);
+    return;
+  }
+  if(b.dataset.go){const q=document.getElementById('q-'+b.dataset.go);if(q)q.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(b.id==='start'){st.started[st.cur]=1;render();return}
+  if(b.id==='submit'){
+    const u=unanswered(st.cur);
+    if(u&&!st.armed){st.armed=1;b.textContent='미답 '+u+'개 · 그래도 제출';return}
+    submit(st.cur);return;
+  }
+  if(b.classList.contains('play')){
+    if(!hasTTS)return;
+    if(b.classList.contains('on')){b.classList.remove('on');speechSynthesis.cancel();return}
+    const [si,gi,ii]=b.dataset.k.split('-').map(Number),g=S[si].groups[gi];
+    play(lines(g,g.items[ii]),b);return;
+  }
+  if(b.classList.contains('opt')&&!b.disabled){
+    st.ans[b.dataset.k]=+b.dataset.v;
+    b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
+    const l=$('#left');if(l)l.textContent=unanswered(st.cur)+'문항 미답';
+  }
+});
+
+render();
+}
+</script>
+</body></html>
